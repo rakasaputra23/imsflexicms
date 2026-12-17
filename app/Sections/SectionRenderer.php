@@ -54,6 +54,8 @@ class SectionRenderer
             'section' => $section,
             'alignment' => $alignment,
             'padding' => $padding,
+            // Section ini tampil selebar layar (tanpa container)
+            'fullWidth' => in_array($type->slug, ['hero_slider'], true),
             'style' => $bg ? "background:{$bg};" : '',
         ])->render();
     }

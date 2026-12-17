@@ -34,6 +34,19 @@ class Html
         return (new HtmlSanitizer($config))->sanitize((string) $html);
     }
 
+    /**
+     * Ambil nilai field sesuai bahasa aktif. Field terjemahan memakai akhiran _en;
+     * jika kosong, nilai bahasa Indonesia dipakai.
+     */
+    public static function t(array $data, string $key): mixed
+    {
+        if (app()->getLocale() === 'en' && filled($data[$key.'_en'] ?? null)) {
+            return $data[$key.'_en'];
+        }
+
+        return $data[$key] ?? null;
+    }
+
     /** URL publik untuk path file di disk public. Menerima string atau array (ambil yang pertama). */
     public static function media(string|array|null $value): ?string
     {

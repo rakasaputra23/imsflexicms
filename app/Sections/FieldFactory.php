@@ -19,11 +19,27 @@ class FieldFactory
 {
     public static function components(array $fields, ?string $prefix = 'content'): array
     {
-        return collect($fields)
-            ->filter(fn ($f) => is_array($f) && ! empty($f['key']))
-            ->map(fn ($f) => self::make($f, $prefix))
-            ->values()
-            ->all();
+        $components = [];
+
+        foreach ($fields as $f) {
+            if (! is_array($f) || empty($f['key'])) {
+                continue;
+            }
+
+            $components[] = self::make($f, $prefix);
+
+            // Field 'translatable' otomatis mendapat pasangan versi English (key + "_en").
+            if (! empty($f['translatable']) && in_array($f['type'] ?? 'text', ['text', 'textarea', 'richtext'], true)) {
+                $en = $f;
+                $en['key'] = $f['key'].'_en';
+                $en['label'] = ($f['label'] ?? $f['key']).' (English)';
+                $en['required'] = false;
+                unset($en['translatable']);
+                $components[] = self::make($en, $prefix);
+            }
+        }
+
+        return $components;
     }
 
     public static function make(array $f, ?string $prefix)

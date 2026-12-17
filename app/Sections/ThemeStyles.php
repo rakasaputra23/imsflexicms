@@ -7,11 +7,12 @@ use App\Models\Theme;
 /** Menghasilkan CSS variable dari tema aktif (UI pengaturan tema dibuat di Phase 6). */
 class ThemeStyles
 {
-    private const DEFAULTS = [
-        'primary' => '#4f46e5', 'secondary' => '#0ea5e9', 'background' => '#ffffff',
-        'surface' => '#f3f4f6', 'text' => '#1b2430', 'accent' => '#f59e0b',
-        'heading_font' => 'Georgia, serif', 'body_font' => 'system-ui, sans-serif',
-        'container_width' => '960', 'section_spacing' => '40', 'border_radius' => '10',
+    public const DEFAULTS = [
+        'primary' => '#ff0800', 'primary_dark' => '#a80010', 'secondary' => '#0ea5e9',
+        'background' => '#ffffff', 'surface' => '#f5f5f5', 'text' => '#222222',
+        'accent' => '#ffd400', 'dark' => '#1c1c1c',
+        'heading_font' => 'Roboto, Arial, sans-serif', 'body_font' => 'Roboto, Arial, sans-serif',
+        'container_width' => '1140', 'section_spacing' => '40', 'border_radius' => '6',
     ];
 
     public static function css(): string
@@ -34,11 +35,13 @@ class ThemeStyles
 
         return ':root{'
             .'--primary:'.$color($v['primary'], $D['primary']).';'
+            .'--primary-dark:'.$color($v['primary_dark'], $D['primary_dark']).';'
             .'--secondary:'.$color($v['secondary'], $D['secondary']).';'
             .'--bg:'.$color($v['background'], $D['background']).';'
             .'--surface:'.$color($v['surface'], $D['surface']).';'
             .'--text:'.$color($v['text'], $D['text']).';'
             .'--accent:'.$color($v['accent'], $D['accent']).';'
+            .'--dark:'.$color($v['dark'], $D['dark']).';'
             .'--heading-font:'.$font($v['heading_font'], $D['heading_font']).';'
             .'--body-font:'.$font($v['body_font'], $D['body_font']).';'
             .'--container:'.$num($v['container_width'], $D['container_width']).'px;'

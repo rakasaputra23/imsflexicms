@@ -13,7 +13,7 @@ class Page extends Model
     public const ARCHIVED = 'archived';
 
     /** Slug yang tidak boleh dipakai karena bentrok dengan route sistem. */
-    public const RESERVED_SLUGS = ['admin', 'preview', 'storage', 'livewire', 'up', 'api'];
+    public const RESERVED_SLUGS = ['admin', 'preview', 'storage', 'livewire', 'up', 'api', 'berita', 'lang'];
 
     protected $fillable = [
         'title', 'slug', 'status', 'is_homepage',

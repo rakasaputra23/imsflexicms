@@ -1,5 +1,9 @@
 <section class="sec pad-{{ $padding }}" data-section="{{ $section->type->slug }}" style="{{ $style }}">
-    <div class="container" style="text-align: {{ $alignment }}">
+    @if ($fullWidth ?? false)
         {!! $inner !!}
-    </div>
+    @else
+        <div class="container" style="text-align: {{ $alignment }}">
+            {!! $inner !!}
+        </div>
+    @endif
 </section>

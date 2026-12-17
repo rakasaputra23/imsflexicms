@@ -4,7 +4,6 @@ namespace App\Http\Controllers;
 
 use App\Models\Page;
 use App\Sections\SectionRenderer;
-use App\Sections\ThemeStyles;
 
 class PageController extends Controller
 {
@@ -39,11 +38,14 @@ class PageController extends Controller
     {
         $page->load('sections.type');
 
+        // Header menumpuk di atas hero jika section pertama yang tampil adalah hero slider.
+        $first = $page->sections->first(fn ($s) => $s->is_visible && $s->type && $s->type->status === 'active');
+
         return view('pages.show', [
             'page' => $page,
             'preview' => $preview,
             'html' => $this->renderer->renderPage($page),
-            'themeCss' => ThemeStyles::css(),
+            'overlayHeader' => $first?->type->slug === 'hero_slider',
         ]);
     }
 }
