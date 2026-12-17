@@ -12,6 +12,9 @@ class Page extends Model
     public const PUBLISHED = 'published';
     public const ARCHIVED = 'archived';
 
+    /** Slug yang tidak boleh dipakai karena bentrok dengan route sistem. */
+    public const RESERVED_SLUGS = ['admin', 'preview', 'storage', 'livewire', 'up', 'api'];
+
     protected $fillable = [
         'title', 'slug', 'status', 'is_homepage',
         'seo_title', 'seo_description', 'seo_meta', 'published_at',
@@ -24,6 +27,26 @@ class Page extends Model
             'seo_meta' => 'array',
             'published_at' => 'datetime',
         ];
+    }
+
+    protected static function booted(): void
+    {
+        static::saving(function (Page $page) {
+            // Catat waktu publish pertama kali
+            if ($page->status === self::PUBLISHED && ! $page->published_at) {
+                $page->published_at = now();
+            }
+        });
+
+        static::saved(function (Page $page) {
+            // Hanya satu halaman yang boleh menjadi homepage
+            if ($page->is_homepage) {
+                static::query()
+                    ->where('id', '!=', $page->id)
+                    ->where('is_homepage', true)
+                    ->update(['is_homepage' => false]);
+            }
+        });
     }
 
     public function sections(): HasMany
@@ -39,5 +62,10 @@ class Page extends Model
     public function scopePublished(Builder $query): Builder
     {
         return $query->where('status', self::PUBLISHED);
+    }
+
+    public function publicUrl(): string
+    {
+        return $this->is_homepage ? url('/') : url('/'.$this->slug);
     }
 }

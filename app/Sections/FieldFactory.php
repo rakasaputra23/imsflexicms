@@ -1,0 +1,60 @@
+<?php
+
+namespace App\Sections;
+
+use Filament\Forms\Components\ColorPicker;
+use Filament\Forms\Components\FileUpload;
+use Filament\Forms\Components\RichEditor;
+use Filament\Forms\Components\Repeater;
+use Filament\Forms\Components\Select;
+use Filament\Forms\Components\Textarea;
+use Filament\Forms\Components\TextInput;
+use Filament\Forms\Components\Toggle;
+
+/**
+ * Dynamic Field Generator (versi dasar): mengubah schema section type menjadi komponen form Filament.
+ * Format field: ['key'=>'heading','label'=>'Heading','type'=>'text','required'=>true, 'fields'=>[...] (repeater)]
+ */
+class FieldFactory
+{
+    public static function components(array $fields, ?string $prefix = 'content'): array
+    {
+        return collect($fields)
+            ->filter(fn ($f) => is_array($f) && ! empty($f['key']))
+            ->map(fn ($f) => self::make($f, $prefix))
+            ->values()
+            ->all();
+    }
+
+    public static function make(array $f, ?string $prefix)
+    {
+        $name = $prefix ? $prefix.'.'.$f['key'] : $f['key'];
+        $options = $f['options'] ?? ['Opsi 1', 'Opsi 2'];
+
+        $component = match ($f['type'] ?? 'text') {
+            'textarea' => Textarea::make($name)->rows(3),
+            'richtext' => RichEditor::make($name),
+            'image' => FileUpload::make($name)->image()->disk('public')->directory('sections'),
+            'gallery' => FileUpload::make($name)->image()->multiple()->reorderable()->disk('public')->directory('sections'),
+            'url' => TextInput::make($name)->url(),
+            'number' => TextInput::make($name)->numeric(),
+            'boolean' => Toggle::make($name),
+            'color' => ColorPicker::make($name),
+            'select' => Select::make($name)->options(array_combine($options, $options)),
+            'alignment' => Select::make($name)->options(['left' => 'Kiri', 'center' => 'Tengah', 'right' => 'Kanan']),
+            'repeater' => Repeater::make($name)
+                ->schema(self::components($f['fields'] ?? [], null))
+                ->collapsible()
+                ->defaultItems(0),
+            default => TextInput::make($name),
+        };
+
+        $component->label($f['label'] ?? $f['key']);
+
+        if (($f['type'] ?? 'text') !== 'repeater') {
+            $component->required((bool) ($f['required'] ?? false));
+        }
+
+        return $component;
+    }
+}
