@@ -35,11 +35,27 @@ class DatabaseSeeder extends Seeder
 
     private function seedAdmin(): void
     {
-        // Akun administrator awal. GANTI password setelah login pertama.
-        User::updateOrCreate(
-            ['email' => env('ADMIN_EMAIL', 'admin@flexicms.test')],
-            ['name' => 'Administrator', 'password' => Hash::make(env('ADMIN_PASSWORD', 'password'))]
-        );
+        // Akun administrator awal. Di production password WAJIB diisi lewat ADMIN_PASSWORD
+        // (jika kosong dibuat acak dan ditampilkan sekali); default 'password' hanya untuk lokal.
+        $email = env('ADMIN_EMAIL', 'admin@flexicms.test');
+        $password = env('ADMIN_PASSWORD');
+
+        if (! $password) {
+            if (app()->isProduction()) {
+                $password = Str::password(20);
+                $this->command?->warn("Password admin acak untuk {$email}: {$password} (catat sekarang, tidak ditampilkan lagi)");
+            } else {
+                $password = 'password';
+            }
+        }
+
+        $admin = User::firstOrNew(['email' => $email]);
+        // Password akun yang sudah ada tidak ditimpa saat seeder dijalankan ulang.
+        if (! $admin->exists || env('ADMIN_PASSWORD')) {
+            $admin->password = Hash::make($password);
+        }
+        $admin->name = $admin->name ?: 'Administrator';
+        $admin->save();
     }
 
     private function seedTheme(): void

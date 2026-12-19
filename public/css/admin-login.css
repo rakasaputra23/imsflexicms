@@ -1,0 +1,16 @@
+/* Kustomisasi halaman login admin. Ubah warna/latar di sini; tidak perlu build. */
+.fi-simple-layout {
+    background: linear-gradient(135deg, #1c1c1c 0%, #1c1c1c 55%, #a80010 55%, #ff0800 100%);
+    min-height: 100vh;
+}
+
+.fi-simple-main {
+    border-top: 4px solid #ff0800;
+    border-radius: 6px;
+    box-shadow: 0 10px 40px rgba(0, 0, 0, .35);
+}
+
+.fi-simple-layout-header .fi-logo,
+.fi-simple-layout-header .fi-simple-header-heading {
+    letter-spacing: -.3px;
+}
