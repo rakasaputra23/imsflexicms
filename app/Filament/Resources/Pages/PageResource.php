@@ -26,6 +26,8 @@ class PageResource extends Resource
 
     protected static ?string $navigationLabel = 'Halaman';
 
+    protected static string|\UnitEnum|null $navigationGroup = 'Konten';
+
     protected static ?string $recordTitleAttribute = 'title';
 
     public static function form(Schema $schema): Schema

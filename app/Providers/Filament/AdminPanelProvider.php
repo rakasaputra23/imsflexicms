@@ -14,12 +14,12 @@ use Filament\PanelProvider;
 use Filament\Support\Colors\Color;
 use Filament\View\PanelsRenderHook;
 use Filament\Widgets\AccountWidget;
-use Filament\Widgets\FilamentInfoWidget;
 use Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse;
 use Illuminate\Cookie\Middleware\EncryptCookies;
 use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
 use Illuminate\Routing\Middleware\SubstituteBindings;
 use Illuminate\Session\Middleware\StartSession;
+use Illuminate\Support\HtmlString;
 use Illuminate\View\Middleware\ShareErrorsFromSession;
 
 class AdminPanelProvider extends PanelProvider
@@ -39,12 +39,26 @@ class AdminPanelProvider extends PanelProvider
                 AppAuthentication::make()->recoverable(),
             ], isRequired: false)
             ->brandName('IMS Flexi CMS')
+            ->brandLogo(asset('img/logo-qinka.png'))
+            ->brandLogoHeight('2.25rem')
+            ->favicon(asset('favicon.ico'))
+            ->font('Inter')
+            ->darkMode(false)
+            ->sidebarCollapsibleOnDesktop()
+            ->sidebarWidth('18rem')
+            ->maxContentWidth('1600px')
+            ->navigationGroups(['Konten', 'Tampilan', 'Pengaturan'])
             ->renderHook(
                 PanelsRenderHook::HEAD_END,
-                fn (): string => '<link rel="stylesheet" href="'.e(asset('css/admin-login.css')).'">',
+                fn (): HtmlString => new HtmlString(
+                    '<link rel="stylesheet" href="'.e(asset('css/corporate-theme.css')).'">'
+                    .'<link rel="stylesheet" href="'.e(asset('css/corporate-theme-admin.css')).'">'
+                ),
             )
             ->colors([
-                'primary' => Color::Red,
+                'primary' => Color::hex('#0B2545'),
+                'danger' => Color::hex('#C8102E'),
+                'gray' => Color::Slate,
             ])
             ->discoverResources(in: app_path('Filament/Resources'), for: 'App\Filament\Resources')
             ->discoverPages(in: app_path('Filament/Pages'), for: 'App\Filament\Pages')
@@ -54,7 +68,6 @@ class AdminPanelProvider extends PanelProvider
             ->discoverWidgets(in: app_path('Filament/Widgets'), for: 'App\Filament\Widgets')
             ->widgets([
                 AccountWidget::class,
-                FilamentInfoWidget::class,
             ])
             ->middleware([
                 DisableBladeIconComponents::class,

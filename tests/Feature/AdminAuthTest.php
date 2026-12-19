@@ -30,7 +30,7 @@ class AdminAuthTest extends TestCase
         $this->get('/admin/login')
             ->assertOk()
             ->assertSee('Masuk Admin')
-            ->assertSee('css/admin-login.css', false);
+            ->assertSee('css/corporate-theme-admin.css', false);
     }
 
     public function test_admin_can_log_in_with_valid_credentials(): void

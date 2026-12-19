@@ -1,0 +1,882 @@
+/**
+ * PT INKA Multi Solusi — Corporate Industrial Theme
+ * Static CSS, loaded directly (no Vite build required).
+ * Shared rules for both Customer & Admin Filament panels.
+ * Panel-specific accent rules live in corporate-theme-customer.css /
+ * corporate-theme-admin.css.
+ *
+ * NOTE: class names below are taken directly from Filament's compiled
+ * app.css (public/css/filament/filament/app.css) for this project's
+ * installed version — not guessed — so selectors actually match.
+ */
+
+:root {
+    --ims-navy: #0B2545;
+    --ims-navy-light: #13315C;
+    --ims-red: #C8102E;
+    --ims-border: #E2E5EA;
+    --ims-surface: #FFFFFF;
+    --ims-bg: #F5F6F8;
+    --ims-sidebar-width: 18rem;
+    --ims-sidebar-collapsed-width: 5rem;
+}
+
+/* ---------- Base surfaces ---------- */
+.fi-body {
+    background-color: var(--ims-bg);
+}
+
+.fi-main {
+    background-color: var(--ims-bg);
+}
+
+/* =========================================================================
+   SIDEBAR: full viewport height, pinned to the left edge, ABOVE the topbar
+   (topbar is visually cut by the sidebar instead of the sidebar starting
+   below the topbar).
+
+   Filament's real structure (confirmed from its compiled CSS, not guessed):
+     .fi-body
+       ├── .fi-topbar-ctn   (sticky, top:0, FULL viewport width, z-index:30)
+       └── .fi-layout       (flex row)
+             ├── .fi-sidebar
+             └── .fi-main-ctn (flex:1, contains .fi-main)
+
+   .fi-topbar-ctn is a separate full-width box, not just "content" inside
+   .fi-topbar — shrinking it needs its own width/margin, not padding on an
+   inner element (padding only moves content, not the painted box, which is
+   why the previous attempt left a full-width white box behind the sidebar).
+   ========================================================================= */
+@media (min-width: 1024px) {
+    .fi-sidebar {
+        position: fixed !important;
+        top: 0 !important;
+        left: 0 !important;
+        height: 100dvh !important;
+        z-index: 50 !important;
+    }
+
+    /* Shrink + shift the actual painted box of the topbar wrapper and the
+       main content column, following the sidebar's own open/closed state
+       via :has() — no Filament Alpine/JS touched.
+       NOTE: "closed" on desktop (sidebarCollapsibleOnDesktop) is an
+       icon-only rail, NOT zero width — so the offset here matches that
+       rail width, not 0. */
+    body:has(.fi-sidebar.fi-sidebar-open) .fi-topbar-ctn,
+    body:has(.fi-sidebar.fi-sidebar-open) .fi-main-ctn {
+        width: calc(100% - var(--ims-sidebar-width)) !important;
+        margin-inline-start: var(--ims-sidebar-width) !important;
+    }
+
+    body:has(.fi-sidebar:not(.fi-sidebar-open)) .fi-topbar-ctn,
+    body:has(.fi-sidebar:not(.fi-sidebar-open)) .fi-main-ctn {
+        width: calc(100% - var(--ims-sidebar-collapsed-width)) !important;
+        margin-inline-start: var(--ims-sidebar-collapsed-width) !important;
+    }
+
+    /* Keep the rail itself at a fixed icon-only width when collapsed,
+       instead of whatever width Filament's own JS sets. */
+    .fi-sidebar:not(.fi-sidebar-open) {
+        width: var(--ims-sidebar-collapsed-width) !important;
+    }
+}
+
+/* =========================================================================
+   LOGO + COLLAPSE TOGGLE: keep them permanently inside the sidebar itself
+   (never move to the topbar, never disappear when collapsed to icon rail).
+   Stock Filament hides .fi-sidebar-header and shows a logo/toggle inside
+   .fi-topbar instead whenever a topbar is enabled — we invert that here.
+   ========================================================================= */
+.fi-sidebar-header {
+    display: flex !important;
+    flex-direction: row !important;
+    justify-content: space-between !important;
+    align-items: center !important;
+    gap: 0.5rem;
+    padding-inline: 1rem !important;
+    min-height: 4rem;
+    /* White, flush with the topbar to its right — not the dark navy of the
+       nav items below it — so the header row reads as one continuous bar
+       with the topbar instead of a dark box floating above it. */
+    background-color: var(--ims-surface) !important;
+    border-bottom: 1px solid var(--ims-border);
+    overflow: hidden;
+}
+
+/* Collapsed rail: hide the full wordmark image, show only the square mark
+   centred in the header, and keep just the toggle button next to it.
+   PREVIOUS ATTEMPTS at this kept failing because they guessed at which
+   element inside the header actually holds the logo image (`-ctn` wrapper,
+   then `.fi-logo` itself) and got it wrong each time — if `.fi-logo` (or
+   its child) is itself an `<img>`, it's a "replaced element": the browser
+   always paints its own `src` bitmap on top, and CSS `background-image`
+   on it is simply invisible, no matter what. That's why the box kept
+   showing as empty instead of showing the mark.
+   This version stops guessing at the internal markup entirely. It only
+   relies on `.fi-sidebar-header` itself — which we already know for
+   certain exists and is styled correctly (it's the white bar visible in
+   both expanded and collapsed states). ALL of its direct children are
+   hidden with `visibility:hidden` (keeps the box, removes only what's
+   painted inside it, so nothing can collapse to 0 width), and the mark
+   icon is painted independently via `::before`, which has no dependency
+   on what those children actually are. */
+.fi-sidebar:not(.fi-sidebar-open) .fi-sidebar-header {
+    position: relative;
+    padding-inline: 0.5rem !important;
+    justify-content: center !important;
+}
+
+.fi-sidebar:not(.fi-sidebar-open) .fi-sidebar-header > * {
+    visibility: hidden !important;
+}
+
+.fi-sidebar:not(.fi-sidebar-open) .fi-sidebar-header::before {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 28px;
+    height: 28px;
+    background-image: url('/img/logo-qinka-mark.png');
+    background-repeat: no-repeat;
+    background-position: center;
+    background-size: contain;
+    visibility: visible !important;
+}
+
+/* Hide only the topbar's duplicate brand logo — the sidebar's own header
+   permanently owns the logo. The collapse TOGGLE must stay in the topbar
+   (this is Filament's only functional control for it; the sidebar header
+   itself has no built-in toggle button). Hiding it, as a previous version
+   of this file did, left the sidebar permanently stuck with no way to
+   expand/collapse it — that was the bug shown in the bug report screenshot. */
+@media (min-width: 1024px) {
+    .fi-topbar .fi-logo {
+        display: none !important;
+    }
+
+    /* Keep the toggle pinned to the topbar's leading edge, right next to
+       the sidebar. Do NOT force `display` on the open/close buttons
+       themselves — Filament's own Alpine.js toggles which ONE of the two
+       is shown via an inline style, based on sidebar state. Forcing both
+       to `display:inline-flex !important` (a previous version of this
+       fix) overrides that inline style on both at once, so BOTH buttons
+       render permanently side by side instead of only one — that's the
+       "two toggle buttons" bug. Only size/center whichever one Alpine
+       decides to show. */
+    .fi-topbar-open-collapse-sidebar-btn,
+    .fi-topbar-close-collapse-sidebar-btn {
+        align-items: center;
+        justify-content: center;
+        /* Previous fix's icon size (1.25rem) inside Filament's default
+           padding read as too small/cramped — bump both up. */
+        width: 2.5rem !important;
+        height: 2.5rem !important;
+        padding: 0 !important;
+    }
+
+    .fi-topbar-collapse-sidebar-btn-ctn {
+        display: flex !important;
+        align-items: center;
+        width: auto !important;
+    }
+
+    /* Replace Filament's default "<" / ">" chevron arrows with a proper
+       sidebar-panel icon (rounded square, divided in two — the standard
+       "toggle sidebar" glyph), same icon for both open/close states so it
+       doesn't read as directional navigation. Painted via mask so it
+       inherits the button's currentColor instead of hardcoding a fill. */
+    .fi-topbar-open-collapse-sidebar-btn svg,
+    .fi-topbar-close-collapse-sidebar-btn svg {
+        display: none !important;
+    }
+
+    .fi-topbar-open-collapse-sidebar-btn::before,
+    .fi-topbar-close-collapse-sidebar-btn::before {
+        content: '';
+        display: inline-block;
+        width: 1.375rem;
+        height: 1.375rem;
+        background-color: currentColor;
+        -webkit-mask-repeat: no-repeat;
+        mask-repeat: no-repeat;
+        -webkit-mask-position: center;
+        mask-position: center;
+        -webkit-mask-size: contain;
+        mask-size: contain;
+        -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='3' width='18' height='18' rx='2'/%3E%3Cline x1='9' y1='3' x2='9' y2='21'/%3E%3C/svg%3E");
+        mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='3' width='18' height='18' rx='2'/%3E%3Cline x1='9' y1='3' x2='9' y2='21'/%3E%3C/svg%3E");
+    }
+}
+
+.fi-sidebar-nav {
+    padding-top: 2rem;
+}
+
+/* Collapsed rail icon fix — found via live DevTools inspection: the real
+   class is `.fi-sidebar-item-icon` (not just the generic `.fi-icon`), and
+   it was rendering at 15.6×18px — NOT square — meaning it was being
+   squeezed horizontally by its flex siblings (the now-invisible label
+   still competing for space) rather than simply "small". Locking its
+   flex-shrink/grow to 0 stops it from being squeezed, independent of
+   whatever width the hidden label element still claims. Scoped to ONLY
+   this exact class (not the generic `.fi-icon`, which also matches the
+   header logo and other unrelated icons) and WITHOUT touching
+   `.fi-sidebar-item-btn` padding — combining icon sizing with padding
+   changes is what broke icons entirely in an earlier attempt. */
+.fi-sidebar:not(.fi-sidebar-open) .fi-sidebar-item-icon {
+    flex-shrink: 0 !important;
+    flex-grow: 0 !important;
+    width: 1.5rem !important;
+    height: 1.5rem !important;
+}
+
+/* ---------- Sidebar nav items: correct classes (fi-sidebar-item) ---------- */
+.fi-sidebar-item-btn {
+    border-radius: 0.4375rem;
+}
+
+/* Active item — override Filament's default light-gray active background
+   which was reading as "white" against the navy sidebar. */
+.fi-sidebar-item.fi-active .fi-sidebar-item-btn {
+    background-color: var(--ims-red) !important;
+    color: #FFFFFF !important;
+}
+
+/* Filament's own active-state rule targets the label/icon directly
+   (.fi-sidebar-item.fi-active>.fi-sidebar-item-btn>.fi-sidebar-item-label /
+   >.fi-icon) with primary-700 blue, and that selector is MORE specific
+   (4 classes) than a plain ".fi-sidebar-item-btn svg" rule (3 classes +
+   1 element) — so the label text/icon stayed blue even with a red
+   background. Target the same label/icon classes directly so this wins. */
+.fi-sidebar-item.fi-active .fi-sidebar-item-btn .fi-sidebar-item-label,
+.fi-sidebar-item.fi-active .fi-sidebar-item-btn .fi-icon,
+.fi-sidebar-item.fi-active .fi-sidebar-item-btn svg {
+    color: #FFFFFF !important;
+}
+
+/* ---------- Cards: thin border, subtle shadow, moderate radius ---------- */
+.fi-section,
+.fi-wi-stats-overview-stat,
+.fi-in-card,
+.fi-ta-ctn {
+    border: 1px solid var(--ims-border) !important;
+    box-shadow: 0 1px 2px 0 rgba(11, 37, 69, 0.04) !important;
+    border-radius: 0.5rem !important;
+}
+
+.fi-section-header {
+    border-bottom: 1px solid var(--ims-border);
+}
+
+/* ---------- Tables ---------- */
+.fi-ta-table {
+    font-size: 0.8125rem;
+}
+
+.fi-ta-header-cell {
+    background-color: #FAFBFC;
+    font-weight: 600;
+    letter-spacing: 0.01em;
+    text-transform: uppercase;
+    font-size: 0.6875rem;
+    color: #64748B;
+}
+
+.fi-ta-row:hover {
+    background-color: #F8FAFC;
+}
+
+/* ---------- Badges: slightly squarer, corporate feel ---------- */
+.fi-badge {
+    border-radius: 0.375rem !important;
+    font-weight: 600;
+    letter-spacing: 0.01em;
+}
+
+/* ---------- Buttons: remove excess roundness ---------- */
+.fi-btn {
+    border-radius: 0.4375rem;
+}
+
+/* ---------- Login pages ---------- */
+.fi-simple-layout {
+    background: linear-gradient(180deg, var(--ims-navy) 0%, var(--ims-navy-light) 45%, var(--ims-bg) 45%);
+}
+
+.fi-simple-main {
+    border: 1px solid var(--ims-border);
+    box-shadow: 0 4px 24px rgba(11, 37, 69, 0.12) !important;
+    border-radius: 0.75rem !important;
+}
+
+.fi-simple-header {
+    text-align: center;
+}
+
+/* ---------- Typography hierarchy ---------- */
+.fi-header-heading {
+    font-weight: 700;
+    letter-spacing: -0.01em;
+}
+
+.fi-section-header-heading {
+    font-weight: 600;
+    font-size: 0.9375rem;
+}
+
+/* Kill decorative gradients / glassmorphism on stat widgets */
+.fi-wi-stats-overview-stat {
+    background: var(--ims-surface) !important;
+    backdrop-filter: none !important;
+}
+
+/* ---------- File upload dropzone: cleaner, corporate ---------- */
+.fi-fo-file-upload-dropzone {
+    border-radius: 0.5rem !important;
+    border-style: dashed !important;
+    border-color: var(--ims-border) !important;
+    background-color: #FAFBFC !important;
+}
+
+/* ---------- Empty states ---------- */
+.fi-in-empty-state,
+.fi-ta-empty-state {
+    color: #64748B;
+}
+
+.fi-in-empty-state-icon-ctn,
+.fi-ta-empty-state-icon-ctn {
+    background-color: #F1F5F9 !important;
+}
+
+/* ---------- File upload dropzone: hover/drag feedback ---------- */
+.fi-fo-file-upload-dropzone:hover {
+    border-color: var(--ims-red) !important;
+    background-color: #FFF7F7 !important;
+}
+
+.fi-fo-file-upload-dropzone.fi-fo-file-upload-is-dragging-over,
+.fi-fo-file-upload-dropzone[data-drag-over='true'] {
+    border-color: var(--ims-red) !important;
+    background-color: #FFF1F2 !important;
+}
+
+.fi-fo-file-upload-dropzone svg {
+    color: var(--ims-navy) !important;
+}
+
+/* =========================================================================
+   WELCOME BANNER (Customer dashboard)
+   ========================================================================= */
+.ims-welcome-banner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.5rem;
+    flex-wrap: wrap;
+    background: linear-gradient(120deg, var(--ims-navy) 0%, var(--ims-navy-light) 100%);
+    border-radius: 0.75rem;
+    padding: 1.75rem 2rem;
+    box-shadow: 0 4px 16px rgba(11, 37, 69, 0.15);
+}
+
+.ims-welcome-banner-eyebrow {
+    color: rgba(255, 255, 255, 0.65);
+    font-size: 0.75rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    margin: 0 0 0.25rem;
+}
+
+.ims-welcome-banner-title {
+    color: #FFFFFF;
+    font-size: 1.375rem;
+    font-weight: 700;
+    margin: 0;
+}
+
+.ims-welcome-banner-subtitle {
+    color: rgba(255, 255, 255, 0.75);
+    font-size: 0.8125rem;
+    margin: 0.375rem 0 0;
+    max-width: 42rem;
+}
+
+.ims-welcome-banner-date {
+    color: rgba(255, 255, 255, 0.55);
+    font-size: 0.6875rem;
+    margin: 0.5rem 0 0;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+}
+
+.ims-welcome-banner-cta {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    background-color: var(--ims-red);
+    color: #FFFFFF;
+    font-weight: 600;
+    font-size: 0.8125rem;
+    padding: 0.625rem 1.125rem;
+    border-radius: 0.4375rem;
+    white-space: nowrap;
+    box-shadow: 0 2px 8px rgba(200, 16, 46, 0.35);
+    transition: filter 0.15s ease;
+}
+
+.ims-welcome-banner-cta:hover {
+    filter: brightness(1.08);
+}
+
+/* =========================================================================
+   STATUS TIMELINE (Customer complaint detail)
+   ========================================================================= */
+.ims-timeline-head {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-bottom: 1rem;
+}
+
+.ims-timeline-head-badge {
+    background: var(--ims-navy);
+    color: #FFFFFF;
+    font-size: 0.65rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    padding: 3px 10px;
+    border-radius: 9999px;
+}
+
+.ims-timeline-head-title {
+    font-weight: 700;
+    font-size: 1rem;
+    color: #1B2430;
+}
+
+.ims-timeline-step {
+    display: flex;
+    gap: 0.85rem;
+}
+
+.ims-timeline-rail {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 14px;
+}
+
+.ims-timeline-dot {
+    width: 14px;
+    height: 14px;
+    border-radius: 9999px;
+    flex-shrink: 0;
+    margin-top: 4px;
+    border: 2px solid #D1D5DB;
+    background: transparent;
+}
+
+.ims-timeline-dot--done {
+    background: #16A34A;
+    border-color: #16A34A;
+}
+
+.ims-timeline-dot--current {
+    background: var(--ims-red);
+    border-color: var(--ims-red);
+    box-shadow: 0 0 0 4px rgba(200, 16, 46, 0.18);
+}
+
+.ims-timeline-dot--danger {
+    background: var(--ims-red);
+    border-color: var(--ims-red);
+}
+
+.ims-timeline-dot--muted {
+    background: #64748B;
+    border-color: #64748B;
+}
+
+.ims-timeline-dot--pending {
+    background: transparent;
+    border-color: #D1D5DB;
+}
+
+.ims-timeline-line {
+    flex: 1;
+    width: 2px;
+    background: #E5E7EB;
+    min-height: 38px;
+    margin-top: 2px;
+}
+
+.ims-timeline-line--done {
+    background: #16A34A;
+}
+
+.ims-timeline-content {
+    padding-bottom: 1.25rem;
+    flex: 1;
+}
+
+.ims-timeline-title {
+    font-weight: 700;
+    font-size: 0.9rem;
+    color: #9CA3AF;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+}
+
+.ims-timeline-title--active {
+    color: #1B2430;
+}
+
+.ims-timeline-badge {
+    font-size: 0.625rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+    padding: 2px 8px;
+    border-radius: 9999px;
+}
+
+.ims-timeline-badge--danger {
+    background: #FEE2E2;
+    color: #B91C1C;
+}
+
+.ims-timeline-badge--muted {
+    background: #F1F5F9;
+    color: #475569;
+}
+
+.ims-timeline-desc {
+    font-size: 0.8rem;
+    color: #6B7280;
+    margin-top: 2px;
+}
+
+.ims-timeline-meta {
+    font-size: 0.72rem;
+    color: #9CA3AF;
+    margin-top: 4px;
+}
+
+/* ---------- Chart widgets: match card styling, no clutter ---------- */
+.fi-wi-chart {
+    padding: 1rem;
+}
+
+/* ---------- Tables: zebra striping + tidy pagination ---------- */
+.fi-ta-row:nth-child(even) {
+    background-color: #FBFCFD;
+}
+
+.fi-ta-row:nth-child(even):hover {
+    background-color: #F8FAFC;
+}
+
+.fi-ta-pagination {
+    border-top: 1px solid var(--ims-border);
+}
+
+/* ---------- Notifications (toast): corporate accent border ---------- */
+.fi-no-notification {
+    border-radius: 0.5rem !important;
+    border: 1px solid var(--ims-border) !important;
+    border-left: 3px solid var(--ims-navy) !important;
+    box-shadow: 0 4px 16px rgba(11, 37, 69, 0.12) !important;
+}
+
+.fi-no-notification[data-color='success'] {
+    border-left-color: #16A34A !important;
+}
+
+.fi-no-notification[data-color='danger'] {
+    border-left-color: var(--ims-red) !important;
+}
+
+.fi-no-notification[data-color='warning'] {
+    border-left-color: #D97706 !important;
+}
+
+/* =========================================================================
+   PROCESS INFO CARD (Customer create-complaint form intro)
+   ========================================================================= */
+.ims-process-info {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
+    gap: 1rem;
+}
+
+.ims-process-info-step {
+    display: flex;
+    gap: 0.625rem;
+    align-items: flex-start;
+}
+
+.ims-process-info-num {
+    flex-shrink: 0;
+    width: 1.5rem;
+    height: 1.5rem;
+    border-radius: 9999px;
+    background: var(--ims-navy);
+    color: #FFFFFF;
+    font-size: 0.75rem;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.ims-process-info-num svg {
+    width: 0.875rem;
+    height: 0.875rem;
+    color: #FFFFFF;
+}
+
+.ims-process-info-title {
+    font-size: 0.8125rem;
+    font-weight: 700;
+    color: #1B2430;
+}
+
+.ims-process-info-desc {
+    font-size: 0.75rem;
+    color: #6B7280;
+    margin-top: 2px;
+    line-height: 1.35;
+}
+
+/* =========================================================================
+   LAPORAN KELUHAN (Admin report page) — summary cards above the table
+   ========================================================================= */
+.ims-report-summary {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+}
+
+.ims-report-summary-card {
+    background: var(--ims-surface);
+    border: 1px solid var(--ims-border);
+    border-radius: 0.5rem;
+    padding: 1rem 1.25rem;
+    box-shadow: 0 1px 2px 0 rgba(11, 37, 69, 0.04);
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    border-left: 3px solid var(--ims-red);
+    position: relative;
+}
+
+.ims-report-summary-icon {
+    position: absolute;
+    top: 0.875rem;
+    right: 0.875rem;
+    width: 1.25rem;
+    height: 1.25rem;
+    color: #CBD5E1;
+}
+
+.ims-report-summary-label {
+    font-size: 0.6875rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+    color: #64748B;
+}
+
+.ims-report-summary-value {
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: var(--ims-navy);
+}
+/* =========================================================================
+   GLOBAL PAGE POLISH — applies automatically to EVERY view/create/edit
+   page across both panels (these are Filament's own shared classes, not
+   per-page markup), so pages that hadn't received any custom styling yet
+   (e.g. resource View/Create/Edit pages, relation manager tables) now
+   match the corporate look too. Pure CSS — no new DB fields or logic.
+   ========================================================================= */
+
+/* Page header: a bit more breathing room + a subtle accent under the title
+   so every "Lihat", "Buat", "Ubah" page reads consistently. */
+.fi-header {
+    padding-bottom: 0.25rem;
+}
+
+.fi-header-heading {
+    color: var(--ims-navy);
+}
+
+/* Breadcrumbs: slightly bolder current-page label, tidier separators. */
+.fi-breadcrumbs ol li:last-child span {
+    font-weight: 600;
+    color: var(--ims-navy);
+}
+
+/* Section headers everywhere (infolist "Data Keluhan dari Pelanggan",
+   "Uraian Keluhan", "A. Identifikasi / Investigasi", "Persetujuan &
+   Penutupan", form sections on Create/Edit pages, etc.) get a thin navy
+   accent bar on the left so each block of information is easy to scan. */
+.fi-section:not(.fi-section-not-contained) {
+    border-inline-start: 3px solid var(--ims-navy);
+}
+
+.fi-section-header-heading {
+    color: var(--ims-navy);
+}
+
+/* Infolist entries: label slightly muted, value slightly heavier — makes
+   read-only "view" pages easier to scan than plain uniform text. */
+.fi-in-entry-label {
+    color: #64748B;
+    font-weight: 600;
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.02em;
+}
+
+.fi-in-entry-content {
+    color: #1B2430;
+    font-weight: 500;
+}
+
+/* Form field labels on Create/Edit pages — consistent weight + navy tint
+   so forms visually match the rest of the corporate theme. */
+.fi-fo-field-label-content {
+    color: #1B2430;
+    font-weight: 600;
+}
+
+/* Relation manager tables (e.g. Tindakan Perbaikan list inside a complaint,
+   Complaints list inside a Customer) reuse .fi-section / .fi-ta-ctn, so
+   they automatically inherit the card + zebra-striping rules above — this
+   just tightens their header spacing to match section headers elsewhere. */
+.fi-ta-header-heading {
+    color: var(--ims-navy);
+    font-weight: 700;
+}
+
+/* Header action buttons (Isi Investigasi, Tambah Tindakan, Persetujuan &
+   Penutupan, Cetak PDF, etc.) get a touch more separation + consistent
+   radius so the action bar on every View page feels intentional rather
+   than default Filament grey. */
+.fi-header-actions .fi-btn {
+    font-weight: 600;
+}
+
+/* Placeholder / "—" / "belum diisi" text in infolists: keep it visibly
+   muted so it's obviously "not filled in yet" rather than real data. */
+.fi-in-entry-content:empty::before,
+.fi-in-entry .fi-in-entry-content[data-placeholder] {
+    color: #9CA3AF;
+    font-style: italic;
+}
+
+/* Modal forms (Isi Investigasi / Tambah Tindakan / Persetujuan & Penutupan
+   dialogs) — give the modal heading the same navy accent as page headers,
+   so the create/edit experience inside modals matches full pages too. */
+.fi-modal-heading {
+    color: var(--ims-navy);
+}
+
+/* =========================================================================
+   POLISH PASS — additive refinements on top of the existing theme.
+   Scope: focus/disabled states, section rhythm, and the "read-only during
+   menunggu_persetujuan" state on the Tindakan Perbaikan relation manager
+   (paired with the ActionsRelationManager::isReadOnly() fix), applied
+   globally via the shared stylesheet so it reaches both panels /
+   every page without touching each Blade file individually.
+   ========================================================================= */
+
+/* Consistent, visible keyboard focus ring everywhere (inputs, buttons,
+   links) — accessibility + "polished" both benefit from this, and Filament's
+   own default outline is easy to miss on the navy sidebar. */
+.fi-btn:focus-visible,
+.fi-link:focus-visible,
+.fi-input:focus-visible,
+.fi-select-input:focus-visible,
+.fi-sidebar-item-btn:focus-visible {
+    outline: 2px solid var(--ims-navy-light);
+    outline-offset: 2px;
+}
+
+/* Primary buttons: subtle lift on hover instead of a flat color swap —
+   reads less "default admin template", more deliberate. */
+.fi-btn[data-color='primary'],
+.fi-btn[data-color='warning'],
+.fi-btn[data-color='danger'] {
+    transition: transform 0.12s ease, box-shadow 0.12s ease, filter 0.12s ease;
+}
+
+.fi-btn[data-color='primary']:hover,
+.fi-btn[data-color='warning']:hover,
+.fi-btn[data-color='danger']:hover {
+    transform: translateY(-1px);
+    filter: brightness(0.96);
+}
+
+/* Disabled buttons (e.g. a relation manager's Edit/Delete once
+   isReadOnly() kicks in while menunggu_persetujuan) — make "why can't I
+   click this" visually obvious rather than looking identical to active. */
+.fi-btn:disabled,
+.fi-btn[disabled] {
+    opacity: 0.55;
+    cursor: not-allowed;
+    transform: none !important;
+}
+
+/* Section-to-section rhythm on View pages (infolistTop / relation manager /
+   infolistBottom stacked via content()): a touch more vertical breathing
+   room so the page reads as distinct steps of the complaint workflow
+   instead of one dense block. */
+.fi-page .fi-section + .fi-section,
+.fi-page .fi-section + .fi-ta-ctn,
+.fi-page .fi-ta-ctn + .fi-section {
+    margin-top: 1.5rem;
+}
+
+/* Status badge column in tables/infolists ONLY: fixed minimum width so the
+   badge doesn't reflow line-to-line as label length changes between
+   statuses ("Baru diterima" vs "Menunggu persetujuan").
+   BUG FIX: this was previously written as a bare ".fi-badge" rule, which
+   also matched the small count badge next to sidebar nav items (e.g. the
+   "9" next to "Keluhan Saya") — forcing that tiny badge to 6.5rem wide and
+   squeezing the nav label into "Keluhan...". Scoped to table/infolist
+   badges only so the sidebar nav badge is unaffected. */
+.fi-ta-col-wrp .fi-badge,
+.fi-in-entry .fi-badge {
+    min-width: 6.5rem;
+    justify-content: center;
+}
+
+/* Sidebar nav badge (unread/open count next to a nav item): keep it small
+   and circular, never let it compete for width with the label. */
+.fi-sidebar-item-btn .fi-badge {
+    min-width: 0;
+    flex-shrink: 0;
+}
+
+.fi-sidebar-item-label {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    min-width: 0;
+}
+
+/* Relation manager header (Tindakan Perbaikan) while read-only: soften the
+   whole block slightly instead of leaving it visually identical to the
+   fully-editable state, reinforcing the disabled action buttons above. */
+.fi-ta-ctn:has(.fi-btn:disabled) .fi-ta-header-heading {
+    color: var(--ims-navy-light);
+}

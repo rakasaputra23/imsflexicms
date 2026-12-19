@@ -31,6 +31,8 @@ class NavigationMenuResource extends Resource
 
     protected static ?string $navigationLabel = 'Menu';
 
+    protected static string|\UnitEnum|null $navigationGroup = 'Tampilan';
+
     protected static ?string $recordTitleAttribute = 'name';
 
     public static function form(Schema $schema): Schema

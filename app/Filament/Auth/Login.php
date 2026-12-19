@@ -8,7 +8,7 @@ use Illuminate\Contracts\Support\Htmlable;
 /**
  * Halaman login admin. Logika autentikasi (validasi, pembatasan 5 percobaan/menit,
  * verifikasi 2 langkah) tetap dari Filament; di sini hanya teks dan tampilan yang dikustom.
- * Gaya visual ada di public/css/admin-login.css.
+ * Gaya visual ada di public/css/corporate-theme-admin.css.
  */
 class Login extends BaseLogin
 {

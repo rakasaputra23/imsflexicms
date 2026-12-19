@@ -19,6 +19,8 @@ class ManageSiteSettings extends Page
 
     protected static ?string $navigationLabel = 'Pengaturan Situs';
 
+    protected static string|\UnitEnum|null $navigationGroup = 'Pengaturan';
+
     protected static ?string $title = 'Pengaturan Situs';
 
     protected string $view = 'filament.pages.manage-site-settings';

@@ -1,0 +1,221 @@
+/**
+ * Admin panel — "IMS Complaint Management"
+ * Darker navy sidebar; red strictly for danger/priority/active indicators.
+ */
+
+.fi-sidebar {
+    background-color: #081B33;
+    border-inline-end: none;
+}
+
+/* Bright white label/icon so inactive items read as clearly as the active
+   (red) item, instead of a dim/washed-out grey against the navy sidebar. */
+.fi-sidebar-item-btn {
+    color: #FFFFFF;
+}
+
+.fi-sidebar-item-btn .fi-icon {
+    color: #FFFFFF;
+}
+
+/* Filament's own compiled CSS sets an explicit gray color on the label
+   span itself (.fi-sidebar-item-label), which wins over the inherited
+   color from .fi-sidebar-item-btn above — that's why the icon looked
+   bright but the text still looked dim. Override the label directly. */
+.fi-sidebar-item-btn .fi-sidebar-item-label {
+    color: #FFFFFF;
+}
+
+.fi-sidebar-item-btn:hover {
+    background-color: rgba(255, 255, 255, 0.08);
+    color: #FFFFFF;
+}
+
+.fi-sidebar-item-btn:hover .fi-sidebar-item-label {
+    color: #FFFFFF;
+}
+
+.fi-sidebar-item.fi-active .fi-sidebar-item-btn {
+    border-inline-start: 3px solid #FFFFFF;
+}
+
+.fi-sidebar-group-label {
+    color: rgba(255, 255, 255, 0.6);
+}
+
+.fi-topbar {
+    background-color: var(--ims-surface);
+    border-bottom: 1px solid var(--ims-border);
+}
+
+/* =========================================================================
+   LOGIN PAGE — "IMS Complaint Management" (Admin)
+   Deep navy top band (distinct from the customer red), logo mark pinned
+   top-right, and an abstract shape backdrop spans the whole page behind
+   the login card. Pure CSS (gradients only, no image/SVG asset, no
+   text) — no Blade view override, so it survives Filament upgrades.
+   ========================================================================= */
+.fi-simple-layout {
+    --ims-login-band-height: clamp(240px, 34vh, 360px);
+    background:
+        radial-gradient(900px 480px at 85% -10%, rgba(255, 255, 255, 0.14), transparent 65%),
+        radial-gradient(700px 460px at 6% 6%, rgba(255, 255, 255, 0.06), transparent 60%),
+        /* Hard colour stop → a perfectly straight horizontal seam between
+           the navy band and the white lower half, instead of a diagonal
+           cut (which used to read as a "broken" slanted edge). */
+        linear-gradient(
+            180deg,
+            #051020 0%,
+            #081b33 60%,
+            #123458 var(--ims-login-band-height),
+            var(--ims-bg) var(--ims-login-band-height)
+        );
+    position: relative;
+    overflow: hidden;
+}
+
+
+
+/* Full-page abstract shape backdrop — pure CSS gradients only (no image,
+   no SVG, no text). Soft overlapping "blob" shapes spread across the
+   whole login page: white-tinted where they sit over the coloured band,
+   brand-navy-tinted where they sit over the white lower half, so they
+   stay visible everywhere without needing a hard cutoff. */
+/* -------------------------------------------------------------------------
+   Backdrop motif — reworked around what PT INKA Multi Solusi actually is
+   (a rail-industry service arm of INKA, Indonesia's train manufacturer):
+   a restrained, technical/engineering feel — concentric rings evoking a
+   wheel or gauge, plus a faint blueprint grid — instead of soft random
+   "blob" shapes, which read as generic and off-brand for this domain.
+   Every size below uses `vmin` (not `vw`), so the whole motif scales down
+   proportionally on narrow phone screens instead of the rings/dots
+   overlapping into a washed-out blur (which is what plain `vw` sizing
+   caused on an iPhone-width viewport).
+   ------------------------------------------------------------------- */
+.fi-simple-layout::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background:
+        /* faint blueprint grid — reads as fine "graph paper" texture on
+           both the coloured band and the white half */
+        repeating-linear-gradient(
+            0deg,
+            rgba(0, 0, 0, 0.05) 0px,
+            rgba(0, 0, 0, 0.05) 1px,
+            transparent 1px,
+            transparent 40px
+        ),
+        repeating-linear-gradient(
+            90deg,
+            rgba(0, 0, 0, 0.05) 0px,
+            rgba(0, 0, 0, 0.05) 1px,
+            transparent 1px,
+            transparent 40px
+        ),
+        /* large "wheel" ring — mostly sits within the coloured band,
+           echoing a train wheel / gauge without being literal */
+        radial-gradient(
+            circle clamp(120px, 24vmin, 260px) at 88% 4%,
+            transparent 78%,
+            rgba(255, 255, 255, 0.24) 79%,
+            rgba(255, 255, 255, 0.24) 81%,
+            transparent 82%
+        ),
+        /* second, smaller ring, same centre — concentric pair */
+        radial-gradient(
+            circle clamp(80px, 16vmin, 170px) at 88% 4%,
+            transparent 82%,
+            rgba(255, 255, 255, 0.18) 83%,
+            rgba(255, 255, 255, 0.18) 86%,
+            transparent 87%
+        ),
+        /* small solid accent dot, upper-left of the band, like a rivet */
+        radial-gradient(
+            circle clamp(10px, 1.6vmin, 16px) at 14% 18%,
+            rgba(255, 255, 255, 0.45) 99%,
+            transparent 100%
+        ),
+        /* echoing ring in the white lower half, brand-tinted so it reads
+           against white instead of vanishing */
+        radial-gradient(
+            circle clamp(100px, 20vmin, 220px) at 10% 92%,
+            transparent 80%,
+            rgba(18, 52, 88, 0.22) 81%,
+            rgba(18, 52, 88, 0.22) 83%,
+            transparent 84%
+        ),
+        radial-gradient(
+            circle clamp(60px, 12vmin, 130px) at 10% 92%,
+            transparent 84%,
+            rgba(5, 16, 32, 0.18) 85%,
+            rgba(5, 16, 32, 0.18) 88%,
+            transparent 89%
+        );
+    pointer-events: none;
+    z-index: 0;
+}
+
+/* Logo mark, pinned top-right of the coloured band — no backing plate,
+   just the mark itself lifted off the background with a soft shadow. */
+.fi-simple-layout::after {
+    content: "";
+    position: absolute;
+    top: 1.75rem;
+    inset-inline-end: 1.75rem;
+    width: 5rem;
+    height: 5rem;
+    background-image: url("/img/logo-qinka-mark.png");
+    background-repeat: no-repeat;
+    background-position: center;
+    background-size: contain;
+    filter: drop-shadow(0 3px 8px rgba(0, 0, 0, 0.45));
+    z-index: 2;
+}
+
+@media (max-width: 640px) {
+    .fi-simple-layout::after {
+        width: 3.5rem;
+        height: 3.5rem;
+        top: 1rem;
+        inset-inline-end: 1rem;
+    }
+}
+
+.fi-simple-layout > * {
+    position: relative;
+    z-index: 1;
+}
+
+.fi-simple-header .fi-logo,
+.fi-simple-header img {
+    filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.15));
+}
+
+/* Extra polish: lift the login card a little more off the page with a
+   softer, larger shadow, and round it slightly more generously than the
+   Filament default so it feels intentional against the two-tone backdrop. */
+.fi-simple-main {
+    border-radius: 1.25rem;
+    box-shadow:
+        0 24px 48px -12px rgba(8, 27, 51, 0.35),
+        0 4px 12px -2px rgba(8, 27, 51, 0.18);
+}
+
+/* Small fade/rise entrance so the card doesn't just pop into place. */
+@media (prefers-reduced-motion: no-preference) {
+    .fi-simple-main {
+        animation: ims-login-card-in 0.5s ease-out;
+    }
+
+    @keyframes ims-login-card-in {
+        from {
+            opacity: 0;
+            transform: translateY(10px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+}

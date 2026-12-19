@@ -40,6 +40,8 @@ class NewsResource extends Resource
 
     protected static ?string $navigationLabel = 'Berita';
 
+    protected static string|\UnitEnum|null $navigationGroup = 'Konten';
+
     protected static ?string $recordTitleAttribute = 'title';
 
     public static function form(Schema $schema): Schema
