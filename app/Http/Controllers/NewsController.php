@@ -8,7 +8,15 @@ class NewsController extends Controller
 {
     public function index()
     {
-        $news = News::published()->latest('published_at')->paginate(9);
+        $q = is_string(request('q')) ? mb_substr(trim(request('q')), 0, 100) : '';
+
+        $news = News::published()
+            ->when($q !== '', fn ($query) => $query->where(
+                fn ($w) => $w->whereLike('title', "%{$q}%")->orWhereLike('title_en', "%{$q}%")
+            ))
+            ->latest('published_at')
+            ->paginate(8)
+            ->withQueryString();
 
         return view('news.index', ['news' => $news, 'overlayHeader' => false, 'preview' => false]);
     }

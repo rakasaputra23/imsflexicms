@@ -41,8 +41,7 @@ class ManageSiteSettings extends Page
                     ->columnSpanFull()
                     ->columns(2)
                     ->schema([
-                        FileUpload::make('logo')->label('Logo')->image()->disk('public')->directory('site'),
-                        FileUpload::make('footer_bg')->label('Gambar latar footer')->image()->disk('public')->directory('site'),
+                        FileUpload::make('logo')->label('Logo')->image()->disk('public')->directory('site')->columnSpanFull(),
                         TextInput::make('footer_copyright')->label('Teks hak cipta')->maxLength(255)->columnSpanFull(),
                     ]),
 

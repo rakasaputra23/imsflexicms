@@ -11,7 +11,7 @@ class ThemeStyles
         'primary' => '#ff0800', 'primary_dark' => '#a80010', 'secondary' => '#0ea5e9',
         'background' => '#ffffff', 'surface' => '#f5f5f5', 'text' => '#222222',
         'accent' => '#ffd400', 'dark' => '#1c1c1c',
-        'heading_font' => 'Roboto, Arial, sans-serif', 'body_font' => 'Roboto, Arial, sans-serif',
+        'heading_font' => 'Figtree, Arial, sans-serif', 'body_font' => 'Figtree, Arial, sans-serif',
         'container_width' => '1140', 'section_spacing' => '40', 'border_radius' => '6',
     ];
 

@@ -4,11 +4,10 @@
         @if ($thumb)<img src="{{ $thumb }}" alt="" loading="lazy">@endif
     </a>
     <div class="news-body">
-        <time class="news-date">{{ $n->published_at?->translatedFormat('d M Y') }}</time>
         <h3><a href="{{ route('news.show', $n->slug) }}">{{ $n->localized('title') }}</a></h3>
         @if ($n->localized('excerpt'))
             <p>{{ \Illuminate\Support\Str::limit(strip_tags((string) $n->localized('excerpt')), 150) }}</p>
         @endif
-        <a class="more" href="{{ route('news.show', $n->slug) }}">{{ __('site.more') }}</a>
+        <time class="news-date">{{ $n->published_at?->translatedFormat('d M Y') }}</time>
     </div>
 </article>

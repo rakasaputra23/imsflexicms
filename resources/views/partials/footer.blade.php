@@ -1,12 +1,17 @@
 @php
     use App\Sections\Html;
     $logo = Html::media($site['logo'] ?? null);
-    $bg = Html::media($site['footer_bg'] ?? null);
     $socials = [
         'facebook' => 'f', 'twitter' => 'X', 'instagram' => 'ig', 'linkedin' => 'in',
     ];
 @endphp
-<footer class="site-footer" @if ($bg) style="background-image:url('{{ $bg }}')" @endif>
+<footer class="site-footer">
+    {{-- Logo footer jadi putih; bagian putih pada logo asli dibuat tembus pandang. --}}
+    <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+        <filter id="footer-logo-white" color-interpolation-filters="sRGB">
+            <feColorMatrix type="matrix" values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 -1.2 0 1.2 0"/>
+        </filter>
+    </svg>
     <div class="footer-overlay">
         <div class="container footer-grid">
             <div class="footer-brand">

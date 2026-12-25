@@ -55,7 +55,7 @@ class SectionRenderer
             'alignment' => $alignment,
             'padding' => $padding,
             // Section ini tampil selebar layar (tanpa container)
-            'fullWidth' => in_array($type->slug, ['hero_slider'], true),
+            'fullWidth' => in_array($type->slug, ['hero_slider', 'product_showcase'], true),
             'style' => $bg ? "background:{$bg};" : '',
         ])->render();
     }

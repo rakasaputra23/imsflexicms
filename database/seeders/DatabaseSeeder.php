@@ -30,7 +30,7 @@ class DatabaseSeeder extends Seeder
         $this->seedMenus($home);
         $this->seedSiteSettings();
         $this->seedNews();
-        $this->seedHomeSections($home);
+        $this->call(InkaHomeSeeder::class);
     }
 
     private function seedAdmin(): void
@@ -77,87 +77,24 @@ class DatabaseSeeder extends Seeder
 
     private function seedSectionTypes(): void
     {
+        // Section lain untuk beranda didefinisikan di InkaHomeSeeder.
         $text = fn ($k, $l, $t = 'text', $req = false) => ['key' => $k, 'label' => $l, 'type' => $t, 'required' => $req];
-
-        // Section type bawaan lama (hanya dibuat jika belum ada)
-        $legacy = [
-            ['Hero', 'hero', 'Banner utama', [
-                $text('heading', 'Heading', 'text', true), $text('description', 'Description', 'textarea'),
-                $text('button_text', 'Teks tombol'), $text('button_url', 'URL tombol', 'url'),
-                $text('alignment', 'Alignment', 'alignment'),
-            ], ['heading' => 'Building a Better Future', 'description' => '', 'alignment' => 'center']],
-            ['About', 'about', 'Tentang perusahaan', [
-                $text('heading', 'Heading', 'text', true), $text('description', 'Description', 'textarea'),
-                $text('image', 'Gambar', 'image'),
-            ], ['heading' => 'Tentang Kami']],
-            ['Services', 'services', 'Daftar layanan', [
-                $text('heading', 'Heading', 'text', true), $text('description', 'Description', 'textarea'),
-                ['key' => 'items', 'label' => 'Layanan', 'type' => 'repeater', 'required' => false, 'fields' => [
-                    $text('title', 'Judul', 'text', true), $text('description', 'Deskripsi', 'textarea'),
-                ]],
-            ], ['heading' => 'Layanan', 'items' => []]],
-            ['Our Partners', 'partners', 'Logo mitra', [
-                $text('heading', 'Heading', 'text', true), $text('description', 'Description', 'textarea'),
-                ['key' => 'partners', 'label' => 'Partners', 'type' => 'repeater', 'required' => false, 'fields' => [
-                    $text('name', 'Partner Name', 'text', true), $text('logo', 'Partner Logo', 'image'),
-                    $text('website_url', 'Website URL', 'url'),
-                ]],
-            ], ['heading' => 'Our Partners', 'partners' => []]],
-        ];
-        foreach ($legacy as [$name, $slug, $desc, $schema, $default]) {
-            SectionType::firstOrCreate(['slug' => $slug], [
-                'name' => $name, 'description' => $desc, 'category' => 'General',
-                'schema' => $schema, 'default_content' => $default, 'version' => 1, 'status' => 'active',
-            ]);
-        }
-
-        // Field 'translatable' => true otomatis membuat pasangan isian English (key_en).
         $tr = ['translatable' => true];
 
-        $new = [
-            ['Hero Slider', 'hero_slider', 'Slider foto penuh dengan kotak tagline dan ikon kategori produk', [
-                ['key' => 'slides', 'label' => 'Slide', 'type' => 'repeater', 'fields' => [
-                    $text('image', 'Foto slide', 'image'),
-                    $text('tagline', 'Tagline', 'textarea') + $tr,
-                ]],
-                ['key' => 'categories', 'label' => 'Ikon kategori (strip bawah)', 'type' => 'repeater', 'fields' => [
-                    $text('icon', 'Ikon', 'image'),
-                    $text('label', 'Label') + $tr,
-                    $text('url', 'URL', 'url'),
-                ]],
-                $text('autoplay_seconds', 'Autoplay (detik, 0 = mati)', 'number'),
-            ], ['slides' => [], 'categories' => [], 'autoplay_seconds' => 6]],
-
-            ['Product Showcase', 'product_showcase', 'Daftar produk bergambar selang-seling', [
+        [$name, $slug, $desc, $schema, $default] = ['Product Showcase', 'product_showcase', 'Carousel kartu produk', [
                 $text('heading', 'Label judul (mis. Produk)') + $tr,
                 ['key' => 'items', 'label' => 'Produk', 'type' => 'repeater', 'fields' => [
                     $text('title', 'Nama produk', 'text', true) + $tr,
+                    $text('category', 'Kategori (label merah)') + $tr,
                     $text('image', 'Gambar', 'image'),
                     $text('url', 'URL Selengkapnya', 'url'),
-                    ['key' => 'layout', 'label' => 'Posisi gambar (kosong = selang-seling)', 'type' => 'select',
-                        'options' => ['kiri', 'kanan', 'tengah']],
                 ]],
-            ], ['heading' => 'Produk', 'items' => []]],
+            ], ['heading' => 'Produk', 'items' => []]];
 
-            ['Berita & Galeri', 'news_list', 'Berita terbaru (otomatis dari menu Berita) dengan kolom galeri', [
-                $text('heading', 'Judul kolom berita') + $tr,
-                $text('limit', 'Jumlah berita ditampilkan', 'number'),
-                $text('show_gallery', 'Tampilkan kolom galeri', 'boolean'),
-                $text('gallery_heading', 'Judul kolom galeri') + $tr,
-                $text('gallery', 'Foto galeri', 'gallery'),
-            ], ['heading' => 'Berita', 'limit' => 4, 'show_gallery' => true, 'gallery_heading' => 'Galeri', 'gallery' => []]],
-
-            ['Gallery', 'gallery', 'Grid foto', [
-                $text('heading', 'Heading') + $tr,
-                $text('images', 'Foto', 'gallery'),
-            ], ['heading' => 'Galeri', 'images' => []]],
-        ];
-        foreach ($new as [$name, $slug, $desc, $schema, $default]) {
-            SectionType::updateOrCreate(['slug' => $slug], [
-                'name' => $name, 'description' => $desc, 'category' => 'Company Profile',
-                'schema' => $schema, 'default_content' => $default, 'version' => 1, 'status' => 'active',
-            ]);
-        }
+        SectionType::updateOrCreate(['slug' => $slug], [
+            'name' => $name, 'description' => $desc, 'category' => 'Company Profile',
+            'schema' => $schema, 'default_content' => $default, 'version' => 1, 'status' => 'active',
+        ]);
     }
 
     private function seedHomePage(): Page
@@ -274,51 +211,6 @@ class DatabaseSeeder extends Seeder
                 'body' => '<p>'.e($excerpt).'</p>',
                 'status' => News::PUBLISHED,
                 'published_at' => $date.' 08:00:00',
-            ]);
-        }
-    }
-
-    private function seedHomeSections(Page $home): void
-    {
-        // Hanya mengisi beranda yang masih kosong; susunan buatan admin tidak ditimpa.
-        if ($home->sections()->exists()) {
-            return;
-        }
-
-        $types = SectionType::pluck('id', 'slug');
-
-        $tagline = "To be a world class\ncompany of railways\nand urban transportation";
-        $cats = [
-            ['Lokomotif', 'Locomotive'], ['Kereta Penumpang', 'Passenger Train'], ['Kereta Berpenggerak', 'Self-Propelled Train'],
-            ['Gerbong Barang', 'Freight Wagon'], ['Kereta Khusus', 'Special Train'], ['Produk Pengembangan', 'Development Products'],
-        ];
-
-        $rows = [
-            ['hero_slider', 'Hero slider', [
-                'slides' => [['image' => null, 'tagline' => $tagline, 'tagline_en' => $tagline]],
-                'categories' => array_map(fn ($c) => ['icon' => null, 'label' => $c[0], 'label_en' => $c[1], 'url' => '#'], $cats),
-                'autoplay_seconds' => 6,
-            ], ['padding' => 'none']],
-
-            ['product_showcase', 'Produk', [
-                'heading' => 'Produk', 'heading_en' => 'Products',
-                'items' => [
-                    ['title' => 'Pertashop', 'image' => null, 'url' => '#', 'layout' => 'kanan'],
-                    ['title' => 'Kereta Kedinasan', 'title_en' => 'Service Train', 'image' => null, 'url' => '#', 'layout' => 'kiri'],
-                    ['title' => 'Track Motor Car', 'image' => null, 'url' => '#', 'layout' => 'tengah'],
-                ],
-            ], ['padding' => 'large']],
-
-            ['news_list', 'Berita & Galeri', [
-                'heading' => 'Berita', 'heading_en' => 'News', 'limit' => 4,
-                'show_gallery' => true, 'gallery_heading' => 'Galeri', 'gallery_heading_en' => 'Gallery', 'gallery' => [],
-            ], ['padding' => 'large']],
-        ];
-
-        foreach ($rows as $i => [$slug, $name, $content, $settings]) {
-            $home->sections()->create([
-                'section_type_id' => $types[$slug], 'name' => $name, 'position' => $i + 1,
-                'is_visible' => true, 'schema_version' => 1, 'content' => $content, 'settings' => $settings,
             ]);
         }
     }

@@ -27,7 +27,7 @@ class HomePageTest extends TestCase
         $this->assertMatchesRegularExpression('/^[a-z0-9]+(?:-[a-z0-9]+)*$/', $home->slug);
         $this->assertSame(Page::PUBLISHED, $home->status);
         $this->assertSame(
-            ['hero_slider', 'product_showcase', 'news_list'],
+            ['hero_slider', 'product_showcase', 'world_map', 'news_grid', 'social_feed', 'visitor_stats'],
             $home->sections()->with('type')->get()->pluck('type.slug')->all()
         );
     }

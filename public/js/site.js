@@ -34,3 +34,14 @@
         start();
     });
 })();
+
+// Carousel produk: tombol menggeser satu kartu.
+document.querySelectorAll('.ps-panel').forEach(function (root) {
+    var track = root.querySelector('.ps-track');
+    root.querySelectorAll('.ps-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+            var card = track.querySelector('.ps-card');
+            if (card) track.scrollBy({ left: Number(btn.dataset.dir) * (card.offsetWidth + 24), behavior: 'smooth' });
+        });
+    });
+});
