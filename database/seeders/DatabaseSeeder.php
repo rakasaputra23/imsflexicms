@@ -31,6 +31,7 @@ class DatabaseSeeder extends Seeder
         $this->seedSiteSettings();
         $this->seedNews();
         $this->call(InkaHomeSeeder::class);
+        $this->call(InkaAboutSeeder::class);
     }
 
     private function seedAdmin(): void

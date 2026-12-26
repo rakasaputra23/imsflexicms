@@ -5,8 +5,10 @@ namespace Database\Seeders;
 use App\Models\Page;
 use App\Models\PageSection;
 use App\Models\SectionType;
+use App\Sections\Instagram;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 
 /** Menyusun ulang section beranda. Section beranda di luar daftar ini dihapus. */
 class InkaHomeSeeder extends Seeder
@@ -25,15 +27,20 @@ class InkaHomeSeeder extends Seeder
                 ]),
                 $f('autoplay_seconds', 'Autoplay (detik, 0 = mati)', 'number'),
             ], ['slides' => [], 'autoplay_seconds' => 6]],
-            'world_map' => ['Peta Dunia', [$f('heading', 'Judul'), $f('image', 'Gambar peta', 'image')], []],
+            'world_map' => ['Peta Dunia', [
+                $rep('items', 'Negara tujuan', [
+                    $f('flag', 'Bendera', 'image'),
+                    $f('name', 'Nama negara') + ['translatable' => true],
+                    $f('description', 'Isi (riwayat pesanan)', 'textarea') + ['translatable' => true],
+                ]),
+            ], self::worldMapDefaults()],
             'news_grid' => ['Berita Grid', [], []],
             'social_feed' => ['Feed Instagram', [
-                $f('heading', 'Judul'), $f('username', 'Nama akun'), $f('name', 'Nama lengkap'),
-                $f('followers', 'Jumlah pengikut'), $f('post_count', 'Jumlah kiriman'),
-                $f('avatar', 'Foto profil', 'image'), $f('url', 'URL profil', 'url'),
-                $rep('posts', 'Postingan', [$f('image', 'Foto', 'image'), $f('url', 'URL', 'url')]),
-            ], ['heading' => 'Ikuti Kami di Instagram', 'username' => 'Instagram',
-                'name' => 'PT INKA Multi Solusi', 'posts' => []]],
+                $f('heading', 'Judul') + ['translatable' => true],
+                $f('url', 'Link profil Instagram (mis. https://www.instagram.com/pt_inka/)', 'url'),
+                $f('height', 'Tinggi kartu (px, kosong = 720)', 'number'),
+            ], ['heading' => 'Ikuti Kami di Instagram', 'heading_en' => 'Follow Us on Instagram',
+                'url' => 'https://www.instagram.com/pt_inka/', 'height' => 720]],
             'visitor_stats' => ['Statistik Pengunjung', [
                 $rep('items', 'Angka', [$f('value', 'Angka'), $f('label', 'Keterangan')]),
             ], ['items' => [
@@ -48,6 +55,44 @@ class InkaHomeSeeder extends Seeder
                     'name' => $name, 'description' => $name, 'category' => 'Company Profile',
                     'schema' => $schema, 'default_content' => $default, 'version' => 1, 'status' => 'active',
                 ]);
+            }
+
+            // Feed Instagram kini hanya butuh link profil (diambil lewat embed resmi Instagram).
+            // Section lama yang link-nya kosong/tidak valid diisi default; isian manual lama tidak dipakai lagi.
+            $feeds = Page::where('is_homepage', true)->first()?->sections()
+                ->whereHas('type', fn ($q) => $q->where('slug', 'social_feed'))->get() ?? collect();
+            foreach ($feeds as $feed) {
+                $c = $feed->content ?? [];
+                if (! Instagram::username($c['url'] ?? null)) {
+                    $feed->update(['content' => [
+                        'heading' => $c['heading'] ?? 'Ikuti Kami di Instagram',
+                        'heading_en' => $c['heading_en'] ?? 'Follow Us on Instagram',
+                        'url' => 'https://www.instagram.com/pt_inka/',
+                        'height' => 720,
+                    ]]);
+                }
+            }
+
+            // Peta dunia: isi daftar negara jika masih kosong; jika sudah ada, hanya bendera yang kosong
+            // dilengkapi (cocokkan lewat nama negara). Teks yang sudah diubah admin tidak disentuh.
+            $maps = Page::where('is_homepage', true)->first()?->sections()
+                ->whereHas('type', fn ($q) => $q->where('slug', 'world_map'))->get() ?? collect();
+            foreach ($maps as $map) {
+                $c = $map->content ?? [];
+                $defaults = self::worldMapDefaults()['items'];
+                if (empty($c['items'])) {
+                    $map->update(['content' => ['items' => $defaults]]);
+                    continue;
+                }
+                $flags = collect($defaults)->pluck('flag', 'name');
+                $c['items'] = array_map(function ($it) use ($flags) {
+                    if (is_array($it) && blank($it['flag'] ?? null) && filled($flags[$it['name'] ?? ''] ?? null)) {
+                        $it['flag'] = $flags[$it['name']];
+                    }
+
+                    return $it;
+                }, $c['items']);
+                $map->update(['content' => $c]);
             }
 
             // Buang jenis section lama dari dropdown. Yang masih dipakai halaman lain dipertahankan.
@@ -106,6 +151,68 @@ class InkaHomeSeeder extends Seeder
                 ->whereNotIn('id', PageSection::query()->select('section_type_id'))
                 ->delete();
         });
+    }
+
+    /**
+     * Isi awal peta dunia: negara tujuan ekspor seperti di website INKA.
+     * Teks diringkas dengan kalimat sendiri. Admin cukup mengisi bendera, nama negara, dan isi.
+     */
+    public static function worldMapDefaults(): array
+    {
+        $c = fn (string $id, string $en, string $code, string $descId, string $descEn) => [
+            'name' => $id, 'name_en' => $en, 'flag' => self::flag($code),
+            'description' => $descId, 'description_en' => $descEn,
+        ];
+
+        return [
+            'items' => [
+                $c('Australia', 'Australia', 'au',
+                    'Memesan 485 unit Freight Wagon Under Frame (Blizzard) dan 25 unit CQKY pada 2005-2006, serta 50 unit Platform Lokomotif yang masih berjalan sebagai proyek hingga kini.',
+                    'Ordered 485 Blizzard freight wagon underframes and 25 CQKY units in 2005-2006, plus 50 locomotive platforms in a project that is still running.'),
+                $c('Thailand', 'Thailand', 'th',
+                    'Memesan 70 unit Ballast Hopper Wagon pada 1998, lalu menambah 20 unit lewat repeat order pada 2000.',
+                    'Ordered 70 ballast hopper wagons in 1998, followed by a repeat order of 20 units in 2000.'),
+                $c('Malaysia', 'Malaysia', 'my',
+                    'Bekerja sama sejak 1991 dengan pesanan 150 unit Freight Wagon. Disusul 50 unit Bogie Reefer Flat dan 2 unit Power Generating Car (2002), 4 unit Air Buffet Class Car (2010), dan 12 unit Air Con Second Class Car (2012).',
+                    'Partnership since 1991 with an order of 150 freight wagons, followed by 50 bogie reefer flats and 2 power generating cars (2002), 4 air buffet class cars (2010) and 12 air-con second class cars (2012).'),
+                $c('Bangladesh', 'Bangladesh', 'bd',
+                    'Memesan 50 unit Passenger Coach BG pada 2005. Repeat order 2016: 50 unit BG dan 100 unit MG. Pada 2017 kembali memesan 200 unit MG dan 50 unit BG.',
+                    'Ordered 50 BG passenger coaches in 2005. Repeat order in 2016: 50 BG and 100 MG coaches. In 2017 it ordered another 200 MG and 50 BG coaches.'),
+                $c('Filipina', 'Philippines', 'ph',
+                    'Memesan 1 unit lokomotif pada 1996. Pesanan berlanjut hingga 2018: 2 trainset Diesel Multiple Unit, 3 unit lokomotif, 15 kereta penumpang PNR, dan 4 trainset Diesel Multiple Unit.',
+                    'Ordered 1 locomotive in 1996. Orders continued through 2018: 2 diesel multiple unit trainsets, 3 locomotives, 15 PNR passenger cars and 4 more diesel multiple unit trainsets.'),
+                $c('Singapura', 'Singapore', 'sg',
+                    'Memesan 20 unit Well Wagon pada 2011-2012.',
+                    'Ordered 20 well wagons in 2011-2012.'),
+                $c('Selandia Baru', 'New Zealand', 'nz',
+                    'Sejak 2021 memesan 131 unit Container Flat Wagon 50 feet dan 131 unit 60 feet. Proyek yang sedang berjalan mencakup 450 unit Container Flat Top Wagon.',
+                    'Since 2021 it has ordered 131 50-foot and 131 60-foot container flat wagons. The ongoing project covers 450 container flat top wagons.'),
+            ],
+        ];
+    }
+
+    /**
+     * Salin bendera bawaan (database/seeders/flags, lisensi MIT flag-icons) ke disk public
+     * dan kembalikan path-nya. Gagal menulis tidak menggagalkan seeder: bendera dibiarkan kosong.
+     */
+    private static function flag(string $code): ?string
+    {
+        $src = database_path("seeders/flags/{$code}.svg");
+        $path = "sections/flags/{$code}.svg";
+
+        try {
+            if (! is_file($src)) {
+                return null;
+            }
+            $disk = Storage::disk('public');
+            if (! $disk->exists($path)) {
+                $disk->put($path, (string) file_get_contents($src));
+            }
+
+            return $path;
+        } catch (\Throwable) {
+            return null;
+        }
     }
 
     /** Isi satu slide; nilai lama dipakai jika ada. */

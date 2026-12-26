@@ -2,6 +2,7 @@
 
 namespace App\Sections;
 
+use App\Models\Page;
 use Filament\Forms\Components\ColorPicker;
 use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\RichEditor;
@@ -53,6 +54,11 @@ class FieldFactory
             'image' => FileUpload::make($name)->image()->disk('public')->directory('sections'),
             'gallery' => FileUpload::make($name)->image()->multiple()->reorderable()->disk('public')->directory('sections'),
             'url' => TextInput::make($name)->url(),
+            // Pilih halaman yang sudah dibuat; nilai yang disimpan adalah slug-nya.
+            'page' => Select::make($name)
+                ->options(fn () => Page::query()->orderBy('title')->pluck('title', 'slug')->all())
+                ->searchable()
+                ->placeholder('— tidak ada tautan —'),
             'number' => TextInput::make($name)->numeric(),
             'boolean' => Toggle::make($name),
             'color' => ColorPicker::make($name),

@@ -17,4 +17,5 @@ return [
     'contact_now' => 'Contact us now',
     'search_placeholder' => 'Search by title',
     'search' => 'Search',
+    'world_map_title' => 'High-quality products recognized internationally',
 ];

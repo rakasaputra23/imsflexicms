@@ -37,7 +37,7 @@ class HomePageTest extends TestCase
         $this->seed(DatabaseSeeder::class);
 
         $this->assertSame(1, Page::count());
-        $this->assertSame(3, Page::first()->sections()->count());
+        $this->assertSame(6, Page::first()->sections()->count());
         $this->assertSame(4, News::count());
     }
 
@@ -50,6 +50,9 @@ class HomePageTest extends TestCase
             ->assertSee('Track Motor Car')
             ->assertSee('Kereta Kedinasan')
             ->assertSee('PT INKA Multi Solusi Berpartisipasi dalam Gerakan Penanaman Pohon HMPI 2025 Kabupaten Madiun')
+            ->assertSee('https://www.instagram.com/pt_inka/embed', false)
+            ->assertSee('Produk berkualitas tinggi yang diakui secara internasional')
+            ->assertSee('Selandia Baru')
             ->assertSee('Galeri')
             ->assertSee('sekretariat@inkamultisolusi.co.id')
             ->assertSee('Mitra Pertashop');

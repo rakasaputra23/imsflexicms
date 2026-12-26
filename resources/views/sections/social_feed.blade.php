@@ -1,27 +1,23 @@
 @php
     use App\Sections\Html;
-    $avatar = Html::media($content['avatar'] ?? null);
-    $url = Html::url($content['url'] ?? '#');
+    use App\Sections\Instagram;
+
+    $src = Instagram::embedUrl($content['url'] ?? null);
+    $profile = Instagram::profileUrl($content['url'] ?? null);
+    $username = Instagram::username($content['url'] ?? null);
+    $heading = Html::t($content, 'heading');
+    $height = (int) ($content['height'] ?? 0);
+    $height = $height > 0 ? max(300, min(1400, $height)) : 720;
 @endphp
 <div class="sf">
-    <h2>{{ $content['heading'] ?? '' }}</h2>
-    <div class="sf-card">
-        <a class="sf-head" href="{{ $url }}">
-            <span class="sf-ring">@if ($avatar)<img src="{{ $avatar }}" alt="">@else<i></i>@endif</span>
-            <span>
-                <strong>{{ $content['username'] ?? '' }}</strong>
-                <span>{{ $content['name'] ?? '' }}</span>
-                @if (! empty($content['followers']))<small>{{ $content['followers'] }} pengikut</small>@endif
-                @if (! empty($content['post_count']))<small>{{ $content['post_count'] }} kiriman</small>@endif
-            </span>
-            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#d62976" stroke-width="2" aria-label="Instagram"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1"/></svg>
-        </a>
-        <div class="sf-grid">
-            @foreach (array_slice((array) ($content['posts'] ?? []), 0, 6) as $post)
-                @if ($src = Html::media($post['image'] ?? null))
-                    <a href="{{ Html::url($post['url'] ?? '#') }}"><img src="{{ $src }}" alt="" loading="lazy"></a>
-                @endif
-            @endforeach
+    @if (filled($heading))<h2>{{ $heading }}</h2>@endif
+
+    @if ($src)
+        <div class="sf-embed" style="height:{{ $height }}px">
+            <iframe src="{{ $src }}" title="Instagram {{ '@'.$username }}" loading="lazy" scrolling="no" allowtransparency="true"></iframe>
         </div>
-    </div>
+        <p class="sf-link"><a href="{{ $profile }}" target="_blank" rel="noopener noreferrer">{{ app()->getLocale() === 'en' ? 'View on Instagram' : 'Lihat di Instagram' }}</a></p>
+    @elseif (auth()->check())
+        <p class="sf-hint">Isi "Link profil Instagram" pada section ini (mis. https://www.instagram.com/pt_inka/).</p>
+    @endif
 </div>
