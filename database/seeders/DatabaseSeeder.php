@@ -32,6 +32,9 @@ class DatabaseSeeder extends Seeder
         $this->seedNews();
         $this->call(InkaHomeSeeder::class);
         $this->call(InkaAboutSeeder::class);
+        $this->call(InkaVisionMissionSeeder::class);
+        $this->call(InkaSubsidiarySeeder::class);
+        $this->call(InkaOrganizationSeeder::class);
     }
 
     private function seedAdmin(): void
@@ -135,7 +138,7 @@ class DatabaseSeeder extends Seeder
             );
         };
 
-        $corporate = [['Tentang IMS', 'About IMS'], ['Visi Misi', 'Vision & Mission'], ['Kinerja Perusahaan', 'Company Performance'],
+        $corporate = [['Tentang IMS', 'About IMS'], ['Visi Misi', 'Vision & Mission'],
             ['Anak Perusahaan', 'Subsidiaries'], ['Organisasi', 'Organization']];
         $products = [['Lokomotif', 'Locomotive'], ['Kereta Penumpang', 'Passenger Train'], ['Kereta Berpenggerak', 'Self-Propelled Train'],
             ['Gerbong Barang', 'Freight Wagon'], ['Kereta Khusus', 'Special Train'], ['Produk Pengembangan', 'Development Products']];

@@ -18,4 +18,6 @@ return [
     'search_placeholder' => 'Search by title',
     'search' => 'Search',
     'world_map_title' => 'High-quality products recognized internationally',
+    'commissioners' => 'Board of Commissioners',
+    'directors' => 'Board of Directors',
 ];

@@ -18,4 +18,6 @@ return [
     'search_placeholder' => 'Cari berdasarkan judul',
     'search' => 'Cari',
     'world_map_title' => 'Produk berkualitas tinggi yang diakui secara internasional',
+    'commissioners' => 'Dewan Komisaris',
+    'directors' => 'Direksi',
 ];

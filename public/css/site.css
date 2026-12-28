@@ -382,3 +382,39 @@ body{font-size:16px}
 }
 .cs-menu .is-off{padding:15px 0;color:#aab3c5;font-size:clamp(14px,.85vw,16px);font-weight:500;border-bottom:1px solid #d3dcef;cursor:default}
 .cs-menu li.is-off:last-child{border-bottom:0}
+
+/* Visi & Misi */
+.vm-intro{margin:0 0 clamp(20px,1.8vw,30px)}
+.vm-img{display:block;width:100%;height:auto;margin:0 0 clamp(20px,1.8vw,30px)}
+.cs-body .vm-img+h2,.cs-body .vm-intro+h2{margin-top:0}
+.vm-list li{margin-bottom:14px}
+
+/* Anak Perusahaan */
+.sub-co{margin-top:clamp(32px,3vw,52px)}
+.sub-logo{display:block;max-width:min(360px,100%);max-height:150px;width:auto;height:auto;margin:0 0 20px}
+.sub-co h3{margin:20px 0 6px;font-size:1.05em;color:#1f2a44}
+.sub-people{width:100%;border-collapse:collapse;text-align:left}
+.sub-people td{padding:2px 8px 2px 0;vertical-align:top}
+.sub-people td:first-child{width:55%}
+.sub-people td:nth-child(2){width:24px}
+
+/* Organisasi: tab, bagan struktur, dan kartu pejabat */
+.org{text-align:center}
+.org-tabs{display:none;flex-wrap:wrap;justify-content:center;column-gap:14px;border-bottom:1px solid #e3e8f2;margin-bottom:clamp(32px,3vw,52px)}
+.org-tabs button{background:#fff;border:1px solid #e3e8f2;border-bottom:0;border-radius:10px 10px 0 0;padding:14px 28px;color:#7b86a0;font:500 clamp(14px,.9vw,17px) var(--body-font);cursor:pointer}
+.org-tabs button:hover,.org-tabs button[aria-selected="true"]{color:#1f2a44}
+.org.is-ready .org-tabs{display:flex}
+.org.is-ready .org-title{display:none}
+.org-panel[hidden]{display:none}
+.cs-body .org-title{text-align:center}
+.org-chart{display:block;width:100%;height:auto}
+.org-empty{display:grid;place-items:center;min-height:260px;border:2px dashed #cbd5e1;border-radius:12px;color:#94a3b8}
+.cs-body .org-updated{text-align:left;font-size:13px;font-style:italic;color:#8b94a8}
+.cs-body .org-people{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;justify-content:center;gap:40px 26px;line-height:1.6}
+.org-people li{display:flex;flex-direction:column;align-items:center;width:calc((100% - 78px)/4);max-width:200px}
+.org-people li.is-lead{width:100%;max-width:none}
+.org-photo{display:block;width:100%;max-width:200px;aspect-ratio:2/3;object-fit:cover;background:#e8edf7;border-radius:6px;margin-bottom:20px}
+.org-people strong{color:#1f2a44;text-transform:uppercase;font-size:1.1em}
+.org-people li>span:last-child{color:#7b86a0}
+@media (max-width:700px){.org-people li{width:calc((100% - 26px)/2)}.org-tabs button{padding:11px 16px}}
+.vm-empty{min-height:260px;border:2px dashed #cbd5e1;border-radius:12px}

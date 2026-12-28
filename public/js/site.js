@@ -95,3 +95,30 @@ document.querySelectorAll('[data-wm]').forEach(function (root) {
     root.addEventListener('focusout', start);
     start();
 });
+
+// Tab halaman Organisasi. Tanpa JavaScript semua panel tetap tampil berurutan.
+document.querySelectorAll('[data-org]').forEach(function (root) {
+    var tabs = [].slice.call(root.querySelectorAll('[role="tab"]'));
+    var panels = [].slice.call(root.querySelectorAll('[role="tabpanel"]'));
+
+    function show(n) {
+        tabs.forEach(function (t, i) {
+            t.setAttribute('aria-selected', i === n ? 'true' : 'false');
+            t.tabIndex = i === n ? 0 : -1;
+            panels[i].hidden = i !== n;
+        });
+    }
+
+    tabs.forEach(function (t, i) {
+        t.addEventListener('click', function () { show(i); });
+        t.addEventListener('keydown', function (e) {
+            if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+            var n = (i + (e.key === 'ArrowRight' ? 1 : -1) + tabs.length) % tabs.length;
+            show(n);
+            tabs[n].focus();
+        });
+    });
+
+    root.classList.add('is-ready');
+    show(0);
+});

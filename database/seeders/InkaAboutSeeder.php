@@ -128,7 +128,7 @@ class InkaAboutSeeder extends Seeder
         });
     }
 
-    private static function sidebarContent(): array
+    public static function sidebarContent(): array
     {
         $item = fn (string $id, string $en, ?string $page = null) => ['label' => $id, 'label_en' => $en, 'page' => $page];
 
@@ -137,9 +137,7 @@ class InkaAboutSeeder extends Seeder
             'menu_items' => [
                 $item('Tentang IMS', 'About IMS', self::SLUG),
                 $item('Visi Misi', 'Vision & Mission', 'visi-misi'),
-                $item('Kinerja Perusahaan', 'Company Performance', 'kinerja-perusahaan'),
                 $item('Anak Perusahaan', 'Subsidiaries', 'anak-perusahaan'),
-                $item('Good Corporate Governance', 'Good Corporate Governance', 'good-corporate-governance'),
                 $item('Organisasi', 'Organization', 'organisasi'),
             ],
             'contact_label' => 'Hubungi Kami', 'contact_label_en' => 'Contact Us',
