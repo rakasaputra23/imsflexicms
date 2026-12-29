@@ -77,6 +77,17 @@ class FieldFactory
                 ->options(fn () => Page::query()->orderBy('title')->pluck('title', 'slug')->all())
                 ->searchable()
                 ->placeholder('— tidak ada tautan —'),
+            // Pilih produk dari katalog; nilai yang disimpan adalah slug halaman detailnya.
+            'product' => Select::make($name)
+                ->options(fn () => collect(Products::all())->map(fn ($p) => $p['item']['title'].' ('.$p['page']->title.')')->all())
+                ->searchable()
+                ->placeholder('— pakai URL manual —')
+                // Produk yang sudah dihapus dikosongkan agar form tetap bisa disimpan.
+                ->afterStateHydrated(function (Select $component, $state) {
+                    if (filled($state) && ! isset(Products::all()[$state])) {
+                        $component->state(null);
+                    }
+                }),
             'date' => DatePicker::make($name),
             'number' => TextInput::make($name)->numeric(),
             'boolean' => Toggle::make($name),

@@ -5,8 +5,10 @@ namespace Database\Seeders;
 use App\Models\NavigationItem;
 use App\Models\Page;
 use App\Models\SectionType;
+use App\Sections\Products;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 
 /**
  * Enam halaman produk beserta section "Katalog Produk" dan contoh produk (dummy).
@@ -121,7 +123,65 @@ class ImsProductSeeder extends Seeder
                 NavigationItem::where('label', $title)->whereNull('page_id')->get()
                     ->each(fn (NavigationItem $item) => $item->update(['page_id' => $page->id, 'url' => null]));
             }
+
+            $this->linkShowcase($catalog);
         });
+    }
+
+    /** Kartu "Produk" di beranda yang belum bertautan dihubungkan ke halaman detail produk. */
+    private function linkShowcase(SectionType $catalog): void
+    {
+        $type = SectionType::where('slug', 'product_showcase')->first();
+        if (! $type) {
+            return;
+        }
+
+        // Tambahkan pilihan "Produk" pada form kartu.
+        $schema = $type->schema;
+        foreach ($schema as &$field) {
+            if ($field['key'] === 'items' && ! in_array('product', array_column($field['fields'], 'key'), true)) {
+                $field['fields'][] = ['key' => 'product', 'label' => 'Tautkan ke produk', 'type' => 'product',
+                    'help' => 'Jika dipilih, kartu membuka halaman detail produk dan URL manual diabaikan.'];
+            }
+        }
+        unset($field);
+        $type->update(['schema' => $schema]);
+
+        $defaults = ['Pertashop' => 'produk-pengembangan', 'Kereta Kedinasan' => 'kereta-khusus', 'Track Motor Car' => 'kereta-khusus'];
+
+        foreach ($type->pageSections()->get() as $section) {
+            $content = $section->content ?? [];
+
+            foreach ($content['items'] ?? [] as $i => $card) {
+                $title = $card['title'] ?? '';
+                $slug = $defaults[$title] ?? null;
+                if (! $slug || ! empty($card['product']) || ! in_array($card['url'] ?? '', ['', '#'], true)) {
+                    continue;
+                }
+
+                $target = Page::where('slug', $slug)->first()?->sections()->where('section_type_id', $catalog->id)->first();
+                if (! $target) {
+                    continue;
+                }
+
+                $items = $target->content['items'] ?? [];
+                if (! in_array($title, array_column($items, 'title'), true)) {
+                    $sample = $this->samples($slug, self::PAGES[$slug][0], self::PAGES[$slug][1])[0];
+                    $items[] = array_merge($sample, [
+                        'title' => $title, 'title_en' => null, 'slug' => Str::slug($title),
+                        'image' => $card['image'] ?? null, 'category' => null,
+                    ]);
+                    $target->update(['content' => array_merge($target->content, ['items' => $items])]);
+                }
+
+                $found = collect(Products::all())->search(fn ($p) => $p['section'] === $target->id && ($p['item']['title'] ?? '') === $title);
+                if ($found !== false) {
+                    $content['items'][$i]['product'] = $found;
+                }
+            }
+
+            $section->update(['content' => $content]);
+        }
     }
 
     /** Data dummy, bukan produk asli: ganti lewat admin sebelum website tayang. */

@@ -1,6 +1,7 @@
 @php
     use App\Sections\Html;
     $items = array_values(array_filter((array) ($content['items'] ?? []), 'is_array'));
+    $products = \App\Sections\Products::all();
     $email = \App\Models\SiteSetting::map()['office_email'] ?? null;
 @endphp
 <div class="ps-panel">
@@ -26,7 +27,7 @@
                     $title = (string) Html::t($it, 'title');
                     $category = (string) Html::t($it, 'category');
                 @endphp
-                <a class="ps-card" href="{{ Html::url($it['url'] ?? '#') }}">
+                <a class="ps-card" href="{{ ! empty($it['product']) && isset($products[$it['product']]) ? route('product.show', $it['product']) : Html::url($it['url'] ?? '#') }}">
                     @if ($img)<img src="{{ $img }}" alt="{{ $title }}" loading="lazy">@endif
                     @if ($category !== '')<span class="ps-badge">{{ $category }}</span>@endif
                     <span class="ps-info">

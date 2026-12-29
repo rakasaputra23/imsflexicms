@@ -75,15 +75,15 @@ class DatabaseSeeder extends Seeder
         $theme = Theme::firstOrCreate(['name' => 'Default'], ['is_active' => true]);
 
         $groups = [
-            'colors' => ['primary', 'primary_dark', 'secondary', 'background', 'surface', 'text', 'accent', 'dark'],
+            'colors' => ['primary', 'primary_dark', 'heading', 'panel', 'footer', 'background', 'surface', 'text', 'accent'],
             'typography' => ['heading_font', 'body_font'],
-            'layout' => ['container_width', 'section_spacing', 'border_radius'],
+            'layout' => ['page_width', 'section_spacing', 'corner_radius'],
         ];
 
-        // Tema merah INKA (updateOrCreate agar database lama ikut berganti dari indigo ke merah).
+        // Hanya mengisi yang belum ada, agar warna pilihan admin tidak tertimpa.
         foreach (ThemeStyles::DEFAULTS as $key => $value) {
             $group = collect($groups)->search(fn ($keys) => in_array($key, $keys, true)) ?: 'layout';
-            $theme->settings()->updateOrCreate(['key' => $key], ['group' => $group, 'value' => $value]);
+            $theme->settings()->firstOrCreate(['key' => $key], ['group' => $group, 'value' => $value]);
         }
     }
 
