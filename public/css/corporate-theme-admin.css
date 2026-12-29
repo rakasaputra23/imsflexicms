@@ -48,174 +48,75 @@
     border-bottom: 1px solid var(--ims-border);
 }
 
-/* =========================================================================
-   LOGIN PAGE — "IMS Complaint Management" (Admin)
-   Deep navy top band (distinct from the customer red), logo mark pinned
-   top-right, and an abstract shape backdrop spans the whole page behind
-   the login card. Pure CSS (gradients only, no image/SVG asset, no
-   text) — no Blade view override, so it survives Filament upgrades.
-   ========================================================================= */
+/* ---------- Halaman login: senada dengan website publik (hero gelap + gelombang) ---------- */
 .fi-simple-layout {
-    --ims-login-band-height: clamp(240px, 34vh, 360px);
-    background:
-        radial-gradient(900px 480px at 85% -10%, rgba(255, 255, 255, 0.14), transparent 65%),
-        radial-gradient(700px 460px at 6% 6%, rgba(255, 255, 255, 0.06), transparent 60%),
-        /* Hard colour stop → a perfectly straight horizontal seam between
-           the navy band and the white lower half, instead of a diagonal
-           cut (which used to read as a "broken" slanted edge). */
-        linear-gradient(
-            180deg,
-            #051020 0%,
-            #081b33 60%,
-            #123458 var(--ims-login-band-height),
-            var(--ims-bg) var(--ims-login-band-height)
-        );
     position: relative;
     overflow: hidden;
+    min-height: 100vh;
+    background: linear-gradient(120deg, #3a2420 0%, #17131a 45%, #1b2850 100%);
 }
 
-
-
-/* Full-page abstract shape backdrop — pure CSS gradients only (no image,
-   no SVG, no text). Soft overlapping "blob" shapes spread across the
-   whole login page: white-tinted where they sit over the coloured band,
-   brand-navy-tinted where they sit over the white lower half, so they
-   stay visible everywhere without needing a hard cutoff. */
-/* -------------------------------------------------------------------------
-   Backdrop motif — reworked around what PT INKA Multi Solusi actually is
-   (a rail-industry service arm of INKA, Indonesia's train manufacturer):
-   a restrained, technical/engineering feel — concentric rings evoking a
-   wheel or gauge, plus a faint blueprint grid — instead of soft random
-   "blob" shapes, which read as generic and off-brand for this domain.
-   Every size below uses `vmin` (not `vw`), so the whole motif scales down
-   proportionally on narrow phone screens instead of the rings/dots
-   overlapping into a washed-out blur (which is what plain `vw` sizing
-   caused on an iPhone-width viewport).
-   ------------------------------------------------------------------- */
 .fi-simple-layout::before {
     content: "";
     position: absolute;
-    inset: 0;
-    background:
-        /* faint blueprint grid — reads as fine "graph paper" texture on
-           both the coloured band and the white half */
-        repeating-linear-gradient(
-            0deg,
-            rgba(0, 0, 0, 0.05) 0px,
-            rgba(0, 0, 0, 0.05) 1px,
-            transparent 1px,
-            transparent 40px
-        ),
-        repeating-linear-gradient(
-            90deg,
-            rgba(0, 0, 0, 0.05) 0px,
-            rgba(0, 0, 0, 0.05) 1px,
-            transparent 1px,
-            transparent 40px
-        ),
-        /* large "wheel" ring — mostly sits within the coloured band,
-           echoing a train wheel / gauge without being literal */
-        radial-gradient(
-            circle clamp(120px, 24vmin, 260px) at 88% 4%,
-            transparent 78%,
-            rgba(255, 255, 255, 0.24) 79%,
-            rgba(255, 255, 255, 0.24) 81%,
-            transparent 82%
-        ),
-        /* second, smaller ring, same centre — concentric pair */
-        radial-gradient(
-            circle clamp(80px, 16vmin, 170px) at 88% 4%,
-            transparent 82%,
-            rgba(255, 255, 255, 0.18) 83%,
-            rgba(255, 255, 255, 0.18) 86%,
-            transparent 87%
-        ),
-        /* small solid accent dot, upper-left of the band, like a rivet */
-        radial-gradient(
-            circle clamp(10px, 1.6vmin, 16px) at 14% 18%,
-            rgba(255, 255, 255, 0.45) 99%,
-            transparent 100%
-        ),
-        /* echoing ring in the white lower half, brand-tinted so it reads
-           against white instead of vanishing */
-        radial-gradient(
-            circle clamp(100px, 20vmin, 220px) at 10% 92%,
-            transparent 80%,
-            rgba(18, 52, 88, 0.22) 81%,
-            rgba(18, 52, 88, 0.22) 83%,
-            transparent 84%
-        ),
-        radial-gradient(
-            circle clamp(60px, 12vmin, 130px) at 10% 92%,
-            transparent 84%,
-            rgba(5, 16, 32, 0.18) 85%,
-            rgba(5, 16, 32, 0.18) 88%,
-            transparent 89%
-        );
+    inset: auto 0 0 0;
+    height: 110px;
+    background: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%201440%20100%27%20preserveAspectRatio%3D%27none%27%3E%3Cpath%20fill%3D%27%23fff%27%20fill-opacity%3D%271%27%20d%3D%27M0%2068C240%2040%20480%2040%20720%2068S1200%2096%201440%2068V100H0Z%27/%3E%3C/svg%3E") repeat-x, url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%201440%20100%27%20preserveAspectRatio%3D%27none%27%3E%3Cpath%20fill%3D%27%23fff%27%20fill-opacity%3D%270.4%27%20d%3D%27M0%2055C240%2090%20480%2090%20720%2055S1200%2020%201440%2055V100H0Z%27/%3E%3C/svg%3E") repeat-x, url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%201440%20100%27%20preserveAspectRatio%3D%27none%27%3E%3Cpath%20fill%3D%27%23fff%27%20fill-opacity%3D%270.22%27%20d%3D%27M0%2040C240%200%20480%200%20720%2040S1200%2080%201440%2040V100H0Z%27/%3E%3C/svg%3E") repeat-x;
+    background-size: 1440px 100%;
     pointer-events: none;
-    z-index: 0;
+    animation: ims-wave 12s linear infinite;
 }
 
-/* Logo mark, pinned top-right of the coloured band — no backing plate,
-   just the mark itself lifted off the background with a soft shadow. */
-.fi-simple-layout::after {
-    content: "";
-    position: absolute;
-    top: 1.75rem;
-    inset-inline-end: 1.75rem;
-    width: 5rem;
-    height: 5rem;
-    background-image: url("/img/logo-qinka-mark.png");
-    background-repeat: no-repeat;
-    background-position: center;
-    background-size: contain;
-    filter: drop-shadow(0 3px 8px rgba(0, 0, 0, 0.45));
-    z-index: 2;
+@keyframes ims-wave {
+    from { background-position: 0 0, 0 0, 0 0; }
+    to { background-position: -1440px 0, 2880px 0, -1440px 0; }
 }
 
-@media (max-width: 640px) {
-    .fi-simple-layout::after {
-        width: 3.5rem;
-        height: 3.5rem;
-        top: 1rem;
-        inset-inline-end: 1rem;
-    }
-}
+.fi-simple-main-ctn { position: relative; z-index: 1; padding-bottom: 90px; }
 
-.fi-simple-layout > * {
-    position: relative;
-    z-index: 1;
-}
-
-.fi-simple-header .fi-logo,
-.fi-simple-header img {
-    filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.15));
-}
-
-/* Extra polish: lift the login card a little more off the page with a
-   softer, larger shadow, and round it slightly more generously than the
-   Filament default so it feels intentional against the two-tone backdrop. */
 .fi-simple-main {
-    border-radius: 1.25rem;
-    box-shadow:
-        0 24px 48px -12px rgba(8, 27, 51, 0.35),
-        0 4px 12px -2px rgba(8, 27, 51, 0.18);
+    border: 0 !important;
+    border-radius: 1.25rem !important;
+    box-shadow: 0 30px 60px -20px rgba(0, 0, 0, .55) !important;
+    animation: ims-rise .6s cubic-bezier(.22, .8, .3, 1) both;
 }
 
-/* Small fade/rise entrance so the card doesn't just pop into place. */
-@media (prefers-reduced-motion: no-preference) {
-    .fi-simple-main {
-        animation: ims-login-card-in 0.5s ease-out;
-    }
+.fi-simple-main .fi-logo { height: 3.5rem !important; }
 
-    @keyframes ims-login-card-in {
-        from {
-            opacity: 0;
-            transform: translateY(10px);
-        }
-        to {
-            opacity: 1;
-            transform: translateY(0);
-        }
+.fi-simple-main .fi-btn[type="submit"] {
+    border-radius: 999px;
+    padding-block: .85rem;
+    background: linear-gradient(90deg, #2a4fc0, #e8120c);
+    color: #fff;
+}
+
+.fi-simple-main .fi-btn[type="submit"]:hover { filter: brightness(1.1); }
+.fi-simple-main .fi-btn[type="submit"] * { color: #fff; }
+
+.ims-back { display: block; text-align: center; font-size: .875rem; color: #475569; }
+.ims-back:hover { color: #e8120c; }
+
+@media (min-width: 1024px) {
+    .fi-simple-main-ctn { justify-content: flex-end; padding-inline-end: 9vw; }
+    .fi-simple-layout::after {
+        content: "Committed To\A Excellence";
+        white-space: pre;
+        position: absolute;
+        inset-inline-start: 8vw;
+        top: 45%;
+        transform: translateY(-50%);
+        color: #fff;
+        font-size: clamp(2.5rem, 4.2vw, 4rem);
+        font-weight: 700;
+        line-height: 1.12;
+        letter-spacing: -.02em;
+        animation: ims-fade .9s ease both;
     }
+}
+
+@keyframes ims-rise { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: none; } }
+@keyframes ims-fade { from { opacity: 0; } to { opacity: 1; } }
+
+@media (prefers-reduced-motion: reduce) {
+    .fi-simple-layout::before, .fi-simple-layout::after, .fi-simple-main { animation: none; }
 }

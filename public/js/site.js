@@ -62,7 +62,9 @@ document.querySelectorAll('[data-wm]').forEach(function (root) {
         void c.offsetWidth; // paksa reflow agar animasi bar mulai dari awal
         c.classList.add('is-active');
     }
-    function go(n) {
+    function go(n, dir) {
+        // Arah datang slide: kanan untuk "berikutnya", kiri untuk "sebelumnya".
+        root.style.setProperty('--wm-from', (dir || 1) > 0 ? '80px' : '-80px');
         current = (n + slides.length) % slides.length;
         slides.forEach(function (s, i) { s.hidden = i !== current; });
         cards.forEach(function (c, i) {
@@ -85,9 +87,22 @@ document.querySelectorAll('[data-wm]').forEach(function (root) {
     }
 
     var prev = root.querySelector('.wm-prev'), next = root.querySelector('.wm-next');
-    if (prev) prev.addEventListener('click', function () { go(current - 1); start(); });
+    if (prev) prev.addEventListener('click', function () { go(current - 1, -1); start(); });
     if (next) next.addEventListener('click', function () { go(current + 1); start(); });
-    cards.forEach(function (c, i) { c.addEventListener('click', function () { go(i); start(); }); });
+    cards.forEach(function (c, i) { c.addEventListener('click', function () { go(i, i < current ? -1 : 1); start(); }); });
+
+    // Geser dengan jari di layar sentuh.
+    var area = root.querySelector('.wm-slides'), startX = null;
+    area.addEventListener('touchstart', function (e) { startX = e.touches[0].clientX; }, { passive: true });
+    area.addEventListener('touchend', function (e) {
+        if (startX === null) return;
+        var dx = e.changedTouches[0].clientX - startX;
+        startX = null;
+        if (Math.abs(dx) < 50) return;
+        var dir = dx < 0 ? 1 : -1;
+        go(current + dir, dir);
+        start();
+    });
 
     root.addEventListener('mouseenter', stop);
     root.addEventListener('mouseleave', start);
@@ -122,3 +137,72 @@ document.querySelectorAll('[data-org]').forEach(function (root) {
     root.classList.add('is-ready');
     show(0);
 });
+
+// Header: dropdown bahasa (sentuh/klik), Esc menutup menu, label berfungsi dengan keyboard.
+(function () {
+    var lang = document.querySelector('.lang');
+    var btn = lang && lang.querySelector('.lang-btn');
+    function closeLang() {
+        if (!lang) return;
+        lang.classList.remove('is-open');
+        btn.setAttribute('aria-expanded', 'false');
+    }
+    if (btn) {
+        btn.addEventListener('click', function (e) {
+            e.stopPropagation();
+            var open = lang.classList.toggle('is-open');
+            btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+        });
+        document.addEventListener('click', function (e) { if (!lang.contains(e.target)) closeLang(); });
+    }
+    document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape') {
+            closeLang();
+            var nav = document.getElementById('nav-toggle');
+            if (nav && nav.checked) { nav.checked = false; var b = document.querySelector('.nav-burger'); if (b) b.focus(); }
+        }
+    });
+    document.querySelectorAll('.nav-burger, .nav-close, .sub-toggle').forEach(function (el) {
+        el.addEventListener('keydown', function (e) {
+            if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); el.click(); }
+        });
+    });
+    // Di HP, mengetuk nama menu yang punya submenu membuka/menutup submenu (bukan hanya panahnya).
+    var mobile = window.matchMedia('(max-width: 1110px)');
+    document.querySelectorAll('.nav-list > li.has-sub > a').forEach(function (a) {
+        a.addEventListener('click', function (e) {
+            var check = a.parentNode.querySelector('.sub-check');
+            if (!mobile.matches || !check) return;
+            e.preventDefault();
+            check.checked = !check.checked;
+        });
+    });
+    // Pindah ke tautan menu: tutup sidebar mobile.
+    document.querySelectorAll('.nav-list a').forEach(function (a) {
+        a.addEventListener('click', function (e) {
+            if (e.defaultPrevented) return;
+            var nav = document.getElementById('nav-toggle');
+            if (nav) nav.checked = false;
+        });
+    });
+})();
+
+// Animasi masuk: section di bawah layar muncul pelan-pelan saat di-scroll. Dilewati bila reduced motion.
+(function () {
+    var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reduce || !('IntersectionObserver' in window)) return;
+
+    var sections = [].slice.call(document.querySelectorAll('main .sec')).slice(1);
+    var io = new IntersectionObserver(function (entries) {
+        entries.forEach(function (en) {
+            if (en.isIntersecting) { en.target.classList.add('is-in'); io.unobserve(en.target); }
+        });
+    }, { threshold: 0.08, rootMargin: '0px 0px -6% 0px' });
+
+    sections.forEach(function (sec) {
+        // Yang sudah terlihat saat halaman dibuka tidak dianimasikan (hindari berkedip).
+        if (sec.getBoundingClientRect().top < window.innerHeight * 0.92) return;
+        sec.classList.add('rv');
+        io.observe(sec);
+    });
+})();

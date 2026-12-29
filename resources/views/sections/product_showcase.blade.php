@@ -30,9 +30,16 @@
                 <a class="ps-card" href="{{ ! empty($it['product']) && isset($products[$it['product']]) ? route('product.show', $it['product']) : Html::url($it['url'] ?? '#') }}">
                     @if ($img)<img src="{{ $img }}" alt="{{ $title }}" loading="lazy">@endif
                     @if ($category !== '')<span class="ps-badge">{{ $category }}</span>@endif
+                    <span class="ps-rank" aria-hidden="true">
+                        <svg viewBox="0 0 48 64" width="46" height="62" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><circle cx="24" cy="22" r="19"/><path d="M12 38v23l12-7 12 7V38"/></svg>
+                        <b>{{ $loop->iteration }}</b>
+                    </span>
                     <span class="ps-info">
-                        <strong>{{ $title }}</strong>
-                        <small>{{ __('site.more') }}</small>
+                        <span class="ps-text">
+                            <strong>{{ $title }}</strong>
+                            <small>{{ __('site.more') }}</small>
+                        </span>
+                        <span class="ps-go" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5 7 7-7 7"/></svg></span>
                     </span>
                 </a>
             @endforeach

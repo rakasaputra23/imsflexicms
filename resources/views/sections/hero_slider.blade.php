@@ -24,7 +24,7 @@
         @empty
             <div class="hs-slide is-active"></div>
         @endforelse
-        <span class="hs-wave"></span>
+        @include('partials.wave')
         @if (count($slides) > 1)
             <button type="button" class="hs-btn hs-prev" aria-label="{{ __('site.prev_slide') }}">&#8592;</button>
             <button type="button" class="hs-btn hs-next" aria-label="{{ __('site.next_slide') }}">&#8594;</button>

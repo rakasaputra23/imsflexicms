@@ -2,6 +2,7 @@
 
 namespace App\Providers\Filament;
 
+use App\Filament\Auth\EditProfile;
 use App\Filament\Auth\Login;
 use Filament\Auth\MultiFactor\App\AppAuthentication;
 use Filament\Http\Middleware\Authenticate;
@@ -32,7 +33,7 @@ class AdminPanelProvider extends PanelProvider
             ->path('admin')
             ->login(Login::class)
             // Profil: tempat admin mengganti password dan mengaktifkan verifikasi 2 langkah.
-            ->profile()
+            ->profile(EditProfile::class, isSimple: false)
             // 2FA aplikasi authenticator dengan kode pemulihan. Opsional per akun;
             // ubah isRequired menjadi true untuk mewajibkan semua admin.
             ->multiFactorAuthentication([
@@ -56,6 +57,10 @@ class AdminPanelProvider extends PanelProvider
                     '<link rel="stylesheet" href="'.e(asset('css/corporate-theme.css')).'">'
                     .'<link rel="stylesheet" href="'.e(asset('css/corporate-theme-admin.css')).'">'
                 ),
+            )
+            ->renderHook(
+                PanelsRenderHook::AUTH_LOGIN_FORM_AFTER,
+                fn (): HtmlString => new HtmlString('<a class="ims-back" href="'.e(url('/')).'">&larr; Kembali ke website</a>'),
             )
             ->colors([
                 'primary' => Color::hex('#0B2545'),
