@@ -1,12 +1,12 @@
 @php
     $q = is_string(request('q')) ? trim(request('q')) : '';
     $news = \App\Models\News::published()
-        ->when($q !== '', fn ($query) => $query->where('title', 'like', "%{$q}%"))
-        ->latest('published_at')->paginate(8)->withQueryString()->fragment('berita');
+        ->when($q !== '', fn ($query) => $query->where(fn ($w) => $w->whereLike('title', "%{$q}%")->orWhereLike('title_en', "%{$q}%")))
+        ->latest('published_at')->paginate(max(4, min(24, (int) ($content['per_page'] ?? 8))))->withQueryString()->fragment('berita');
 @endphp
 <div class="container ng" id="berita">
     <form class="ng-search" method="get" action="#berita">
-        <input type="search" name="q" value="{{ $q }}" placeholder="Cari berdasarkan judul" aria-label="Cari berita">
+        <input type="search" name="q" value="{{ $q }}" placeholder="{{ \App\Sections\Html::t($content, 'placeholder') ?: 'Cari berdasarkan judul' }}" aria-label="Cari berita">
         <a href="{{ url()->current() }}#berita">Semua</a>
     </form>
     <div class="ng-grid">

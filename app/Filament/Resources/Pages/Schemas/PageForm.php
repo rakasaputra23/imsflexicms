@@ -40,7 +40,8 @@ class PageForm
                         ->maxLength(255)
                         ->unique(ignoreRecord: true)
                         ->regex('/^[a-z0-9]+(?:-[a-z0-9]+)*$/')
-                        ->notIn(Page::RESERVED_SLUGS)
+                        // Slug sistem yang sudah dimiliki halaman ini (mis. 'berita') tetap boleh disimpan.
+                        ->notIn(fn (?Page $record): array => array_values(array_diff(Page::RESERVED_SLUGS, [$record?->slug])))
                         ->helperText('Huruf kecil, angka, dan tanda hubung. Contoh: tentang-kami'),
 
                     Select::make('status')

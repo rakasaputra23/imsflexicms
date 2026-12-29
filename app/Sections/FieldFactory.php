@@ -4,6 +4,7 @@ namespace App\Sections;
 
 use App\Models\Page;
 use Filament\Forms\Components\ColorPicker;
+use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\RichEditor;
 use Filament\Forms\Components\Repeater;
@@ -52,6 +53,8 @@ class FieldFactory
             'textarea' => Textarea::make($name)->rows(3),
             'richtext' => RichEditor::make($name),
             'image' => FileUpload::make($name)->image()->disk('public')->directory('sections'),
+            'file' => FileUpload::make($name)->disk('public')->directory('documents')
+                ->acceptedFileTypes(['application/pdf']),
             'gallery' => FileUpload::make($name)->image()->multiple()->reorderable()->disk('public')->directory('sections'),
             'url' => TextInput::make($name)->url(),
             // Pilih halaman yang sudah dibuat; nilai yang disimpan adalah slug-nya.
@@ -59,10 +62,16 @@ class FieldFactory
                 ->options(fn () => Page::query()->orderBy('title')->pluck('title', 'slug')->all())
                 ->searchable()
                 ->placeholder('— tidak ada tautan —'),
+            'date' => DatePicker::make($name),
             'number' => TextInput::make($name)->numeric(),
             'boolean' => Toggle::make($name),
             'color' => ColorPicker::make($name),
             'select' => Select::make($name)->options(array_combine($options, $options)),
+            // Pilihan diambil dari repeater lain di section yang sama ('source' => key repeater-nya).
+            'select_from' => Select::make($name)
+                ->options(fn ($get): array => collect($get('../../'.$f['source']))
+                    ->pluck('name')->filter()->mapWithKeys(fn ($v) => [$v => $v])->all())
+                ->placeholder('— pilih —'),
             'alignment' => Select::make($name)->options(['left' => 'Kiri', 'center' => 'Tengah', 'right' => 'Kanan']),
             'repeater' => Repeater::make($name)
                 ->schema(self::components($f['fields'] ?? [], null))
@@ -72,6 +81,11 @@ class FieldFactory
         };
 
         $component->label($f['label'] ?? $f['key']);
+
+        // Perbarui form begitu kolom selesai diisi, agar pilihan yang bergantung padanya ikut berubah.
+        if (! empty($f['live'])) {
+            $component->live(onBlur: true);
+        }
 
         if (($f['type'] ?? 'text') !== 'repeater') {
             $component->required((bool) ($f['required'] ?? false));

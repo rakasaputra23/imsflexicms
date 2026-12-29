@@ -13,16 +13,39 @@
 @endsection
 
 @section('content')
-    <article class="container page-body news-detail">
-        <p class="news-date">{{ $item->published_at?->translatedFormat('d M Y') }}</p>
-        <h1>{{ $item->localized('title') }}</h1>
+    @php
+        $others = \App\Models\News::published()->whereKeyNot($item->getKey())->latest('published_at')->limit(4)->get();
+    @endphp
 
-        @if ($img = \App\Sections\Html::media($item->thumbnail))
-            <img src="{{ $img }}" alt="{{ $item->localized('title') }}" class="news-hero">
-        @endif
+    <header class="nd-hero" @if ($img = \App\Sections\Html::media($item->thumbnail)) style="background-image:linear-gradient(rgba(0,0,0,.45),rgba(0,0,0,.45)),url('{{ $img }}')" @endif>
+        <div class="container">
+            <time>{{ $item->published_at?->translatedFormat('j F Y') }}</time>
+            <h1>{{ $item->localized('title') }}</h1>
+        </div>
+    </header>
 
-        <div class="rich">{!! \App\Sections\Html::clean($item->localized('body') ?: $item->localized('excerpt')) !!}</div>
-
+    <article class="nd-body rich">
+        {!! \App\Sections\Html::clean($item->localized('body') ?: $item->localized('excerpt')) !!}
         <p><a href="{{ route('news.index') }}">&larr; {{ __('site.back_to_news') }}</a></p>
     </article>
+
+    @if ($others->isNotEmpty())
+        <section class="nd-more">
+            <div class="container">
+                <h2>{{ app()->getLocale() === 'en' ? 'Explore more articles' : 'Jelajahi artikel menarik lainnya' }}</h2>
+                <div class="ng-grid">
+                    @foreach ($others as $n)
+                        <a class="ng-card" href="{{ route('news.show', $n->slug) }}">
+                            @if ($src = \App\Sections\Html::media($n->thumbnail))<img src="{{ $src }}" alt="" loading="lazy">@else<span class="ng-empty"></span>@endif
+                            <div>
+                                <h3>{{ $n->localized('title') }}</h3>
+                                <p>{{ \Illuminate\Support\Str::limit($n->localized('excerpt'), 110) }}</p>
+                                <small>{{ $n->published_at?->translatedFormat('j F Y') }}</small>
+                            </div>
+                        </a>
+                    @endforeach
+                </div>
+            </div>
+        </section>
+    @endif
 @endsection

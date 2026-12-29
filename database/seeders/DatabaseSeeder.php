@@ -30,11 +30,19 @@ class DatabaseSeeder extends Seeder
         $this->seedMenus($home);
         $this->seedSiteSettings();
         $this->seedNews();
-        $this->call(InkaHomeSeeder::class);
-        $this->call(InkaAboutSeeder::class);
-        $this->call(InkaVisionMissionSeeder::class);
-        $this->call(InkaSubsidiarySeeder::class);
-        $this->call(InkaOrganizationSeeder::class);
+        $this->call(ImsHomeSeeder::class);
+        $this->call(ImsAboutSeeder::class);
+        $this->call(ImsVisionMissionSeeder::class);
+        $this->call(ImsSubsidiarySeeder::class);
+        $this->call(ImsOrganizationSeeder::class);
+        $this->call(ImsProductSeeder::class);
+        $this->call(ImsContactSeeder::class);
+        $this->call(ImsGallerySeeder::class);
+        $this->call(ImsNewsSeeder::class);
+        $this->call(ImsCareerSeeder::class);
+        $this->call(ImsPrakerinSeeder::class);
+        $this->call(ImsPublicInfoSeeder::class);
+        $this->call(ImsPertashopSeeder::class);
     }
 
     private function seedAdmin(): void
@@ -81,7 +89,7 @@ class DatabaseSeeder extends Seeder
 
     private function seedSectionTypes(): void
     {
-        // Section lain untuk beranda didefinisikan di InkaHomeSeeder.
+        // Section lain untuk beranda didefinisikan di ImsHomeSeeder.
         $text = fn ($k, $l, $t = 'text', $req = false) => ['key' => $k, 'label' => $l, 'type' => $t, 'required' => $req];
         $tr = ['translatable' => true];
 
@@ -142,7 +150,8 @@ class DatabaseSeeder extends Seeder
             ['Anak Perusahaan', 'Subsidiaries'], ['Organisasi', 'Organization']];
         $products = [['Lokomotif', 'Locomotive'], ['Kereta Penumpang', 'Passenger Train'], ['Kereta Berpenggerak', 'Self-Propelled Train'],
             ['Gerbong Barang', 'Freight Wagon'], ['Kereta Khusus', 'Special Train'], ['Produk Pengembangan', 'Development Products']];
-        $stakeholder = [['Galeri', 'Gallery'], ['Kontak', 'Contact']];
+        $stakeholder = [['Galeri', 'Gallery'], ['Kontak', 'Contact'], ['Berita', 'News'], ['Prakerin', 'Internship'],
+            ['Karir', 'Career'], ['Whistleblowing', 'Whistleblowing']];
 
         // Header — sub-menu diisi dari daftar di footer dan ikon kategori website asli; URL diisi admin.
         $add($header, null, 1, 'Beranda', 'Home', $home->id);

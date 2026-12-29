@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\CareerController;
 use App\Http\Controllers\LocaleController;
 use App\Http\Controllers\NewsController;
 use App\Http\Controllers\PageController;
@@ -11,6 +12,8 @@ Route::get('/lang/{locale}', [LocaleController::class, 'switch'])->name('lang.sw
 
 Route::get('/berita', [NewsController::class, 'index'])->name('news.index');
 Route::get('/berita/{slug}', [NewsController::class, 'show'])->name('news.show');
+
+Route::get('/karir/{slug}', [CareerController::class, 'show'])->name('career.show');
 
 Route::get('/preview/{page}', [PageController::class, 'preview'])->name('pages.preview');
 
