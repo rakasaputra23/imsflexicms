@@ -1,6 +1,13 @@
 @php
     use App\Sections\Html;
     $items = array_values(array_filter((array) ($content['items'] ?? []), 'is_array'));
+    // Alamat halaman detail tiap produk di section ini (kosong saat pratinjau halaman draft).
+    $links = [];
+    foreach (\App\Sections\Products::all() as $slug => $product) {
+        if ($product['section'] === ($section->id ?? null)) {
+            $links[$product['item']['title']][] = route('product.show', $slug);
+        }
+    }
     // Daftar kategori dari admin, ditambah kategori yang hanya tertulis di produk.
     $cats = array_values(array_unique(array_filter(array_merge(
         array_column((array) ($content['categories'] ?? []), 'name'),
@@ -21,7 +28,8 @@
         @if ($items)
             <div class="pc-stage">
                 @foreach ($items as $item)
-                    <figure class="pc-item" data-cat="{{ $item['category'] ?? '' }}" data-desc="{{ Html::t($item, 'description') }}">
+                    @php $url = isset($item['title']) && ! empty($links[$item['title']]) ? array_shift($links[$item['title']]) : ''; @endphp
+                    <figure class="pc-item" data-cat="{{ $item['category'] ?? '' }}" data-desc="{{ Html::t($item, 'description') }}" data-url="{{ $url }}">
                         @if ($src = Html::media($item['image'] ?? null))<img src="{{ $src }}" alt="">@endif
                         @if (! empty($item['category']))<span>{{ $item['category'] }}</span>@endif
                         <figcaption>{{ Html::t($item, 'title') }}</figcaption>
@@ -34,6 +42,7 @@
                 <button type="button" class="pc-next" aria-label="Berikutnya">&rarr;</button>
             </div>
             <p class="pc-desc"></p>
+            <a class="pc-more" href="#" hidden>{{ app()->getLocale() === 'en' ? 'View details' : 'Lihat detail' }} &rarr;</a>
         @else
         @endif
         <p class="pc-none" @if ($items) hidden @endif>Belum ada produk.</p>
@@ -49,6 +58,8 @@
         if (empty) empty.hidden = list.length > 0;
         root.querySelectorAll('.pc-stage, .pc-nav, .pc-desc').forEach(function (el) { el.hidden = !list.length; });
         all.forEach(function (el) { el.className = 'pc-item'; });
+        var more = root.querySelector('.pc-more');
+        if (more) more.hidden = true;
         if (!list.length) return;
         cur = (n + list.length) % list.length;
         list.forEach(function (el, i) {
@@ -58,6 +69,7 @@
             if (Math.abs(d) <= 2) el.classList.add('p' + (d + 2));
         });
         root.querySelector('.pc-desc').textContent = list[cur].dataset.desc;
+        if (more && list[cur].dataset.url) { more.href = list[cur].dataset.url; more.hidden = false; }
         dots.innerHTML = '';
         list.forEach(function (_, i) {
             var b = document.createElement('button');
@@ -71,7 +83,11 @@
     root.querySelectorAll('.pc-prev, .pc-next').forEach(function (b) {
         b.onclick = function () { show(cur + (b.classList.contains('pc-next') ? 1 : -1)); };
     });
-    all.forEach(function (el) { el.onclick = function () { show(list.indexOf(el)); }; });
+    // Kartu tengah membuka detail; kartu samping digeser ke tengah dulu.
+    all.forEach(function (el) { el.onclick = function () {
+        if (list.indexOf(el) === cur && el.dataset.url) window.location.href = el.dataset.url;
+        else show(list.indexOf(el));
+    }; });
     root.querySelectorAll('.pc-tabs button').forEach(function (tab) {
         tab.onclick = function () {
             root.querySelectorAll('.pc-tabs button').forEach(function (t) { t.classList.toggle('on', t === tab); });

@@ -9,8 +9,8 @@ use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
 
 /**
- * Enam halaman produk (kosongan) beserta section "Katalog Produk".
- * Aman dijalankan ulang: halaman yang sudah berisi section tidak ditimpa.
+ * Enam halaman produk beserta section "Katalog Produk" dan contoh produk (dummy).
+ * Aman dijalankan ulang: contoh hanya diisikan ke katalog yang masih kosong.
  *
  *   php artisan db:seed --class=ImsProductSeeder
  */
@@ -59,9 +59,16 @@ class ImsProductSeeder extends Seeder
                     ]],
                     ['key' => 'items', 'label' => 'Produk', 'type' => 'repeater', 'fields' => [
                         $f('title', 'Nama produk') + $tr,
+                        $f('slug', 'Alamat halaman detail (slug)') + ['help' => 'Boleh kosong; dibuat otomatis dari nama produk. Contoh: lokomotif-contoh.'],
                         $f('category', 'Kategori', 'select_from') + ['source' => 'categories'],
                         $f('image', 'Foto', 'image'),
-                        $f('description', 'Deskripsi', 'textarea') + $tr,
+                        $f('description', 'Deskripsi singkat', 'textarea') + $tr,
+                        $f('gallery', 'Foto tambahan (halaman detail)', 'gallery'),
+                        $f('body', 'Deskripsi lengkap (tab Deskripsi)', 'richtext') + $tr,
+                        ['key' => 'specs', 'label' => 'Data teknis', 'type' => 'repeater', 'help' => 'Tampil di tab Informasi Tambahan.', 'fields' => [
+                            $f('label', 'Nama spesifikasi') + $tr,
+                            $f('value', 'Nilai') + $tr,
+                        ]],
                     ]],
                 ],
                 'default_content' => ['menu_title' => 'Produk Kami', 'menu_items' => [], 'items' => []],
@@ -104,9 +111,42 @@ class ImsProductSeeder extends Seeder
                     }
                 }
 
+                // Contoh produk hanya untuk katalog yang masih kosong.
+                foreach ($page->sections()->where('section_type_id', $catalog->id)->get() as $section) {
+                    if (empty($section->content['items'])) {
+                        $section->update(['content' => array_merge($section->content ?? [], ['items' => $this->samples($slug, $title, $en)])]);
+                    }
+                }
+
                 NavigationItem::where('label', $title)->whereNull('page_id')->get()
                     ->each(fn (NavigationItem $item) => $item->update(['page_id' => $page->id, 'url' => null]));
             }
         });
+    }
+
+    /** Data dummy, bukan produk asli: ganti lewat admin sebelum website tayang. */
+    private function samples(string $slug, string $title, string $en): array
+    {
+        $categories = self::CATEGORIES[$slug] ?? [''];
+
+        return array_map(fn (string $category, int $i) => [
+            'title' => "Contoh Produk $title ".($i + 1),
+            'title_en' => "Sample $en Product ".($i + 1),
+            'slug' => "contoh-$slug-".($i + 1),
+            'category' => $category ?: null,
+            'image' => null,
+            'gallery' => [],
+            'description' => 'Ini data contoh PT IMS. Ganti dengan ringkasan produk yang sebenarnya.',
+            'description_en' => 'This is PT IMS sample data. Replace it with the real product summary.',
+            'body' => '<p>Tulis penjelasan lengkap produk di sini: fungsi, keunggulan, dan penggunaannya.</p><p>Seluruh isi halaman ini adalah contoh.</p>',
+            'body_en' => '<p>Write the full product description here: purpose, advantages and use.</p><p>Everything on this page is sample content.</p>',
+            'specs' => [
+                ['label' => 'Panjang', 'label_en' => 'Length', 'value' => '12.000 mm'],
+                ['label' => 'Lebar', 'label_en' => 'Width', 'value' => '2.500 mm'],
+                ['label' => 'Tinggi', 'label_en' => 'Height', 'value' => '3.500 mm'],
+                ['label' => 'Berat kosong', 'label_en' => 'Empty weight', 'value' => '20 ton'],
+                ['label' => 'Kecepatan maksimum', 'label_en' => 'Maximum speed', 'value' => '80 km/jam', 'value_en' => '80 km/h'],
+            ],
+        ], $categories, array_keys($categories));
     }
 }

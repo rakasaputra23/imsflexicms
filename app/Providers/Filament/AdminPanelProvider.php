@@ -45,6 +45,8 @@ class AdminPanelProvider extends PanelProvider
             ->font('Inter')
             ->darkMode(false)
             ->sidebarCollapsibleOnDesktop()
+            // Ingatkan admin sebelum meninggalkan form yang belum disimpan.
+            ->unsavedChangesAlerts()
             ->sidebarWidth('18rem')
             ->maxContentWidth('1600px')
             ->navigationGroups(['Konten', 'Tampilan', 'Pengaturan'])

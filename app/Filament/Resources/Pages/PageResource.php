@@ -3,6 +3,8 @@
 namespace App\Filament\Resources\Pages;
 
 use App\Filament\Resources\Pages\Pages\CreatePage;
+use App\Filament\Resources\Pages\Pages\CreateSection;
+use App\Filament\Resources\Pages\Pages\EditSection;
 use App\Filament\Resources\Pages\Pages\EditPage;
 use App\Filament\Resources\Pages\Pages\ListPages;
 use App\Filament\Resources\Pages\RelationManagers\SectionsRelationManager;
@@ -53,6 +55,8 @@ class PageResource extends Resource
             'index' => ListPages::route('/'),
             'create' => CreatePage::route('/create'),
             'edit' => EditPage::route('/{record}/edit'),
+            'sections.create' => CreateSection::route('/{record}/sections/create'),
+            'sections.edit' => EditSection::route('/{record}/sections/{section}/edit'),
         ];
     }
 }

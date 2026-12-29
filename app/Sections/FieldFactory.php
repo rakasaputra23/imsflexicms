@@ -12,6 +12,7 @@ use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
+use Illuminate\Support\Str;
 
 /**
  * Dynamic Field Generator (versi dasar): mengubah schema section type menjadi komponen form Filament.
@@ -44,6 +45,18 @@ class FieldFactory
         return $components;
     }
 
+    /** Judul item repeater diambil dari teks pertama yang terisi. */
+    private static function itemTitle(array $state): ?string
+    {
+        foreach (['title', 'name', 'label', 'tagline', 'heading', 'caption'] as $key) {
+            if (is_string($state[$key] ?? null) && filled($state[$key])) {
+                return Str::limit(strip_tags($state[$key]), 60);
+            }
+        }
+
+        return 'Item';
+    }
+
     public static function make(array $f, ?string $prefix)
     {
         $name = $prefix ? $prefix.'.'.$f['key'] : $f['key'];
@@ -56,7 +69,9 @@ class FieldFactory
             'file' => FileUpload::make($name)->disk('public')->directory('documents')
                 ->acceptedFileTypes(['application/pdf']),
             'gallery' => FileUpload::make($name)->image()->multiple()->reorderable()->disk('public')->directory('sections'),
-            'url' => TextInput::make($name)->url(),
+            // Menerima juga tautan relatif, anchor, mailto, dan tel (sama dengan yang diterima Html::url).
+            'url' => TextInput::make($name)->maxLength(2048)->rule('regex:~^\s*(https?://|mailto:|tel:|/|#)~i')
+                ->validationMessages(['regex' => 'Awali dengan https://, mailto:, tel:, / atau #.']),
             // Pilih halaman yang sudah dibuat; nilai yang disimpan adalah slug-nya.
             'page' => Select::make($name)
                 ->options(fn () => Page::query()->orderBy('title')->pluck('title', 'slug')->all())
@@ -76,11 +91,28 @@ class FieldFactory
             'repeater' => Repeater::make($name)
                 ->schema(self::components($f['fields'] ?? [], null))
                 ->collapsible()
+                ->collapsed()
+                ->itemLabel(fn (array $state): ?string => self::itemTitle($state))
+                ->addActionLabel('Tambah '.mb_strtolower($f['label'] ?? 'item'))
                 ->defaultItems(0),
             default => TextInput::make($name),
         };
 
         $component->label($f['label'] ?? $f['key']);
+
+        $help = $f['help'] ?? match ($f['type'] ?? 'text') {
+            'image' => 'Unggah gambar (JPG, PNG, atau WebP).',
+            'gallery' => 'Bisa memilih beberapa gambar; geser untuk mengurutkan.',
+            'file' => 'Hanya file PDF.',
+            'url' => 'Contoh: https://contoh.com, /kontak, mailto:nama@contoh.com, atau #.',
+            'page' => 'Pilih halaman tujuan yang sudah dibuat.',
+            'repeater' => 'Klik judul item untuk membuka; geser untuk mengubah urutan.',
+            default => null,
+        };
+
+        if ($help) {
+            $component->helperText($help);
+        }
 
         // Perbarui form begitu kolom selesai diisi, agar pilihan yang bergantung padanya ikut berubah.
         if (! empty($f['live'])) {

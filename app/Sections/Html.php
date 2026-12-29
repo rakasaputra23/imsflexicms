@@ -40,7 +40,7 @@ class Html
      */
     public static function t(array $data, string $key): mixed
     {
-        if (app()->getLocale() === 'en' && filled($data[$key.'_en'] ?? null)) {
+        if (app()->getLocale() === 'en' && filled($data[$key.'_en'] ?? null) && $data[$key.'_en'] !== '<p></p>') {
             return $data[$key.'_en'];
         }
 

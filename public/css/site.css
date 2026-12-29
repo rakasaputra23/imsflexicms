@@ -533,3 +533,31 @@ body{font-size:16px}
 .cb p{margin:0;color:#c7ccda}
 .cb a{padding:16px 30px;border-radius:40px;background:var(--primary);color:#fff;text-decoration:none;font-weight:700}
 @media (max-width:800px){.is-split{grid-template-columns:1fr;gap:30px}.is-split.is-reverse>div{order:0}.cb{margin-left:16px;margin-right:16px;padding:28px}}
+
+/* Detail produk */
+.pc-more{display:inline-block;margin-top:14px;color:#d9202e;font-weight:600;text-decoration:none}
+.pd{padding-top:48px;padding-bottom:80px;color:#1f2a44}
+.pd-top{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:56px;align-items:start}
+.pd-media{display:flex;gap:16px;min-width:0}
+.pd-thumbs{display:flex;flex-direction:column;gap:10px;flex:none}
+.pd-thumbs button{width:110px;height:70px;padding:0;border:1px solid #d3dcef;background:none;cursor:pointer;opacity:.6}
+.pd-thumbs button.on{opacity:1;border-color:#1f2a44}
+.pd-thumbs img{display:block;width:100%;height:100%;object-fit:cover}
+.pd-main{flex:1;min-width:0;aspect-ratio:16/9;background:#eef1f6}
+.pd-main img{display:block;width:100%;height:100%;object-fit:cover}
+.pd-empty{display:grid;place-items:center;color:#8b94a8}
+.pd-info a{color:#1f2a44;text-decoration:none}
+.pd-info h1{margin:8px 0 12px;font-size:clamp(26px,2.6vw,40px);line-height:1.2}
+.pd-info p{margin:0;color:#7b86a0;line-height:1.9;text-align:justify}
+.pd-tabs{display:flex;justify-content:center;gap:64px;margin:64px 0 40px;border-bottom:1px solid #dfe3ec}
+.pd-tabs button{padding:0 0 10px;border:0;border-bottom:2px solid transparent;background:none;color:#8b8fa3;font-family:inherit;font-size:20px;font-weight:500;cursor:pointer}
+.pd-tabs button.on{color:#1f2a44;border-bottom-color:#1f2a44}
+.pd-panel{line-height:1.9;text-align:justify}
+.pd-panel[hidden]{display:none}
+.pd-panel h2{font-size:17px;color:#7b86a0;text-align:left}
+.pd-specs{width:100%;border-collapse:collapse;text-align:left}
+.pd-specs th,.pd-specs td{padding:12px 28px;vertical-align:top}
+.pd-specs th{width:34%;font-weight:500}
+.pd-specs td{color:#7b86a0}
+.pd-specs tr:nth-child(even){background:#f7f7f7}
+@media (max-width:900px){.pd-top{grid-template-columns:1fr;gap:28px}.pd-media{flex-direction:column-reverse}.pd-thumbs{flex-direction:row;overflow-x:auto}.pd-tabs{gap:28px}.pd-tabs button{font-size:16px}.pd-specs th,.pd-specs td{padding:10px 12px}}
